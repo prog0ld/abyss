@@ -1,11 +1,21 @@
 ﻿#pragma once
 #include <raylib.h>
+#include <vector>
+#include <string>
 #include "graphics/Framebuffer.hpp"
 #include "graphics/Renderer.hpp"
 #include "graphics/Texture.hpp"
 #include "world/World.hpp"
 #include "world/Door.hpp"
+#include "world/Entity.hpp"
 #include "gameplay/Player.hpp"
+
+enum class GameState
+{
+    Playing,
+    Won,
+    Dead
+};
 
 struct Application
 {
@@ -19,9 +29,16 @@ struct Application
     TextureManager textures;
     Renderer renderer;
     World world;
-    Door securityDoor;
+    std::vector<Door> doors;
+    std::vector<Entity> entities;
     Player player{Vec2{12.0f, 12.0f}, 1.57f, 1.6f, 0};
-    bool canInteractDoor{false};
+
+    GameState state{GameState::Playing};
+    std::string promptText;
+    std::string statusMessage;
+    float statusMessageTimer{0.0f};
+    float damageFlashTimer{0.0f};
+    bool isInitialized{false};
 
     void init();
     void run();
@@ -30,6 +47,12 @@ struct Application
     void shutdown();
 
 private:
-    void handleCollisions();
+    void setupWorld();
+    std::vector<bool> getBlockedSectors() const;
+    void resolveCollisions(Vec2& pos, int sectorId, float radius, const std::vector<bool>& blocked);
+    void handleShooting(const std::vector<bool>& blocked);
+    void updateEntities(float dt, const std::vector<bool>& blocked);
     void drawWeaponHUD();
+    void drawGameHUD();
+    void drawEndOverlay();
 };

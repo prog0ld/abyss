@@ -13,6 +13,10 @@ struct Player
     float walkTimer{0.0f};
     float shootTimer{0.0f};
     int ammo{12};
+    int reserveAmmo{12};
+    int hp{100};
+    int maxHp{100};
+    bool hasKeycard{false};
 
     Player() = default;
     Player(const Vec2& pos, float ang, float eyeH = 1.6f, int sector = 0);

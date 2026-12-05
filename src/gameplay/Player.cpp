@@ -23,8 +23,9 @@ void Player::update(float dt)
 
     if (move.length() > 0.0001f)
     {
-        position += move.normalized() * (moveSpeed * dt);
-        walkTimer += dt * 10.0f;
+        float speed = IsKeyDown(KEY_LEFT_SHIFT) ? (moveSpeed * 1.5f) : moveSpeed;
+        position += move.normalized() * (speed * dt);
+        walkTimer += dt * (IsKeyDown(KEY_LEFT_SHIFT) ? 13.0f : 10.0f);
     }
     else
     {
