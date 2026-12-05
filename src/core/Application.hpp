@@ -5,6 +5,7 @@
 #include "graphics/Framebuffer.hpp"
 #include "graphics/Renderer.hpp"
 #include "graphics/Texture.hpp"
+#include "audio/SoundFX.hpp"
 #include "world/World.hpp"
 #include "world/Door.hpp"
 #include "world/Entity.hpp"
@@ -27,6 +28,7 @@ struct Application
     Framebuffer framebuffer{FB_WIDTH, FB_HEIGHT};
     Texture2D texture{};
     TextureManager textures;
+    SoundFX sfx;
     Renderer renderer;
     World world;
     std::vector<Door> doors;
@@ -38,6 +40,7 @@ struct Application
     std::string statusMessage;
     float statusMessageTimer{0.0f};
     float damageFlashTimer{0.0f};
+    float hitMarkerTimer{0.0f};
     bool isInitialized{false};
 
     void init();
@@ -54,5 +57,6 @@ private:
     void updateEntities(float dt, const std::vector<bool>& blocked);
     void drawWeaponHUD();
     void drawGameHUD();
+    void drawMinimap();
     void drawEndOverlay();
 };

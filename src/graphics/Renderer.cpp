@@ -170,7 +170,7 @@ void Renderer::renderSector(Framebuffer& fb, const World& world, const TextureMa
                     depthBuffer[idx] = (eyeFloor * focalLen) / (static_cast<float>(y) - halfH);
             }
 
-            float shade = std::clamp(1.0f - (z / 42.0f), 0.15f, 1.0f);
+            float shade = std::clamp(1.0f - (z / 42.0f), 0.15f, 1.0f) * sector.lightLevel;
             float wallHeightScreen = static_cast<float>(cBot - cTop);
             if (wallHeightScreen < 1.0f) wallHeightScreen = 1.0f;
 

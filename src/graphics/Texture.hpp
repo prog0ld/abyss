@@ -38,7 +38,7 @@ struct TextureManager
 
     void init()
     {
-        textures.resize(3);
+        textures.resize(4);
 
         WallTexture& t0 = textures[0];
         for (int y = 0; y < 64; ++y)
@@ -79,13 +79,28 @@ struct TextureManager
             }
         }
 
+        // Texture 3: Dark Containment / Server Rack Panels with LEDs
+        WallTexture& t3 = textures[3];
+        for (int y = 0; y < 64; ++y)
+        {
+            for (int x = 0; x < 64; ++x)
+            {
+                uint8_t r = 38, g = 44, b = 52;
+                if (x % 16 == 0 || y % 16 == 0) { r = 22; g = 25; b = 30; }
+                else if (y % 8 == 3 && x % 16 >= 3 && x % 16 <= 12) { r = 24; g = 28; b = 34; }
+                if (y % 16 == 5 && x % 16 == 4) { r = 40; g = 230; b = 120; }
+                if (y % 16 == 5 && x % 16 == 7) { r = 230; g = 60; b = 60; }
+                t3.pixels[y * 64 + x] = Framebuffer::rgba(r, g, b);
+            }
+        }
+
         initSprites();
     }
 
 private:
     void initSprites()
     {
-        sprites.assign(5, WallTexture(32, 32));
+        sprites.assign(7, WallTexture(32, 32));
 
         // Sprite 0: Blue Security Keycard
         WallTexture& card = sprites[0];
@@ -180,6 +195,51 @@ private:
                 if (y == 20 && x >= 10 && x <= 13) c = Framebuffer::rgba(255, 60, 60);
                 if (y == 20 && x >= 18 && x <= 21) c = Framebuffer::rgba(60, 255, 110);
                 console.pixels[y * 32 + x] = c;
+            }
+        }
+
+        // Sprite 5: Alpha Plasma Spitter (bioluminescent green/violet alien)
+        WallTexture& spitter = sprites[5];
+        for (int y = 1; y < 31; ++y)
+        {
+            for (int x = 3; x < 29; ++x)
+            {
+                float nx = (x - 15.5f) / 11.0f;
+                float nyHead = (y - 8.5f) / 6.5f;
+                float nyBody = (y - 19.5f) / 9.5f;
+
+                bool inHead = (nx * nx * 1.2f + nyHead * nyHead) <= 1.0f;
+                bool inBody = (nx * nx * 1.05f + nyBody * nyBody) <= 1.0f;
+                bool inLegs = (y >= 24 && ((x >= 7 && x <= 11) || (x >= 20 && x <= 24)));
+                bool inSpikes = (y <= 5 && ((x >= 10 && x <= 12) || (x >= 19 && x <= 21)));
+
+                if (!inHead && !inBody && !inLegs && !inSpikes) continue;
+
+                uint32_t c = Framebuffer::rgba(55, 130, 85);
+                if (inHead) c = Framebuffer::rgba(75, 165, 100);
+                if (inSpikes) c = Framebuffer::rgba(140, 235, 90);
+                if (nx * nx + nyBody * nyBody < 0.35f) c = Framebuffer::rgba(95, 55, 135);
+                if (y >= 6 && y <= 8 && ((x >= 10 && x <= 13) || (x >= 18 && x <= 21)))
+                    c = Framebuffer::rgba(140, 255, 60);
+                if (y >= 11 && y <= 13 && x >= 13 && x <= 18)
+                    c = Framebuffer::rgba(200, 255, 120);
+
+                spitter.pixels[y * 32 + x] = c;
+            }
+        }
+
+        // Sprite 6: Glowing Plasma Bolt Projectile
+        WallTexture& bolt = sprites[6];
+        for (int y = 6; y <= 25; ++y)
+        {
+            for (int x = 6; x <= 25; ++x)
+            {
+                float dx = x - 15.5f;
+                float dy = y - 15.5f;
+                float d2 = dx * dx + dy * dy;
+                if (d2 <= 16.0f) bolt.pixels[y * 32 + x] = Framebuffer::rgba(235, 255, 190);
+                else if (d2 <= 42.0f) bolt.pixels[y * 32 + x] = Framebuffer::rgba(90, 255, 80);
+                else if (d2 <= 80.0f) bolt.pixels[y * 32 + x] = Framebuffer::rgba(30, 160, 50);
             }
         }
     }
