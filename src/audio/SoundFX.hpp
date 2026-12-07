@@ -8,6 +8,7 @@
 struct SoundFX
 {
     Sound shoot{};
+    Sound shotgun{};
     Sound door{};
     Sound pickup{};
     Sound hurt{};
@@ -21,6 +22,7 @@ struct SoundFX
         if (!IsAudioDeviceReady()) return;
 
         shoot    = makeNoiseSweep(0.14f, 420.0f, 70.0f, 0.7f, 0.35f);
+        shotgun  = makeNoiseSweep(0.28f, 210.0f, 38.0f, 0.85f, 0.48f);
         door     = makeNoiseSweep(0.55f, 95.0f,  55.0f, 0.45f, 0.28f);
         pickup   = makeChime(0.18f, 660.0f, 990.0f, 0.30f);
         hurt     = makeNoiseSweep(0.16f, 160.0f, 55.0f, 0.55f, 0.38f);
@@ -33,6 +35,7 @@ struct SoundFX
     {
         if (!ready) return;
         UnloadSound(shoot);
+        UnloadSound(shotgun);
         UnloadSound(door);
         UnloadSound(pickup);
         UnloadSound(hurt);

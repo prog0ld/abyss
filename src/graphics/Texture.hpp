@@ -100,7 +100,7 @@ struct TextureManager
 private:
     void initSprites()
     {
-        sprites.assign(7, WallTexture(32, 32));
+        sprites.assign(9, WallTexture(32, 32));
 
         // Sprite 0: Blue Security Keycard
         WallTexture& card = sprites[0];
@@ -240,6 +240,38 @@ private:
                 if (d2 <= 16.0f) bolt.pixels[y * 32 + x] = Framebuffer::rgba(235, 255, 190);
                 else if (d2 <= 42.0f) bolt.pixels[y * 32 + x] = Framebuffer::rgba(90, 255, 80);
                 else if (d2 <= 80.0f) bolt.pixels[y * 32 + x] = Framebuffer::rgba(30, 160, 50);
+            }
+        }
+
+        // Sprite 7: Combat Shotgun Pickup
+        WallTexture& sg = sprites[7];
+        for (int x = 3; x <= 28; ++x)
+        {
+            for (int y = 13; y <= 17; ++y)
+                sg.pixels[y * 32 + x] = (y <= 15) ? Framebuffer::rgba(95, 105, 115) : Framebuffer::rgba(55, 60, 68);
+        }
+        for (int x = 11; x <= 20; ++x)
+        {
+            for (int y = 17; y <= 19; ++y)
+                sg.pixels[y * 32 + x] = Framebuffer::rgba(140, 85, 45);
+        }
+        for (int x = 2; x <= 9; ++x)
+        {
+            for (int y = 17; y <= 21; ++y)
+                sg.pixels[y * 32 + x] = Framebuffer::rgba(115, 65, 35);
+        }
+
+        // Sprite 8: Bullet Impact Spark
+        WallTexture& spk = sprites[8];
+        for (int y = 6; y <= 25; ++y)
+        {
+            for (int x = 6; x <= 25; ++x)
+            {
+                int adx = std::abs(x - 15);
+                int ady = std::abs(y - 15);
+                if (adx <= 2 && ady <= 2) spk.pixels[y * 32 + x] = Framebuffer::rgba(255, 255, 230);
+                else if ((adx <= 1 || ady <= 1 || adx == ady) && (adx + ady <= 10))
+                    spk.pixels[y * 32 + x] = Framebuffer::rgba(255, 195, 50);
             }
         }
     }

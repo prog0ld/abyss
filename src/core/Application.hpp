@@ -13,6 +13,7 @@
 
 enum class GameState
 {
+    Title,
     Playing,
     Won,
     Dead
@@ -35,12 +36,14 @@ struct Application
     std::vector<Entity> entities;
     Player player{Vec2{12.0f, 12.0f}, 1.57f, 1.6f, 0};
 
-    GameState state{GameState::Playing};
+    GameState state{GameState::Title};
     std::string promptText;
     std::string statusMessage;
     float statusMessageTimer{0.0f};
     float damageFlashTimer{0.0f};
     float hitMarkerTimer{0.0f};
+    float elapsedTime{0.0f};
+    int kills{0};
     bool isInitialized{false};
 
     void init();
@@ -53,10 +56,12 @@ private:
     void setupWorld();
     std::vector<bool> getBlockedSectors() const;
     void resolveCollisions(Vec2& pos, int sectorId, float radius, const std::vector<bool>& blocked);
+    void fireRay(float rayAngle, int damage, const std::vector<bool>& blocked);
     void handleShooting(const std::vector<bool>& blocked);
     void updateEntities(float dt, const std::vector<bool>& blocked);
     void drawWeaponHUD();
     void drawGameHUD();
     void drawMinimap();
+    void drawTitleOverlay();
     void drawEndOverlay();
 };

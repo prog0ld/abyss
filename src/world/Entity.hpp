@@ -6,9 +6,11 @@ enum class EntityType
     Keycard,
     Medkit,
     AmmoBox,
+    Shotgun,
     Enemy,
     Spitter,
     Projectile,
+    Spark,
     Console
 };
 
@@ -25,5 +27,6 @@ struct Entity
     int hp{100};
     float hitFlashTimer{0.0f};
     float attackCooldown{0.0f};
+    float lifeTimer{0.0f};
     Vec2 velocity{0.0f, 0.0f};
 };

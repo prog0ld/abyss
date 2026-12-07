@@ -8,6 +8,14 @@ static inline int safeClamp(int val, int lo, int hi)
     return std::clamp(val, lo, hi);
 }
 
+static inline uint32_t shadeRGBA(uint8_t r, uint8_t g, uint8_t b, float shade)
+{
+    int rr = std::clamp(static_cast<int>(r * shade), 0, 255);
+    int gg = std::clamp(static_cast<int>(g * shade), 0, 255);
+    int bb = std::clamp(static_cast<int>(b * shade), 0, 255);
+    return Framebuffer::rgba(static_cast<uint8_t>(rr), static_cast<uint8_t>(gg), static_cast<uint8_t>(bb));
+}
+
 static void drawTexturedSpan(Framebuffer& fb, std::vector<float>& depthBuffer,
                              const WallTexture& tex, int col, int yTop, int yBot,
                              int wallTop, float wallHeightScreen, float u, float z, float shade)
@@ -18,12 +26,12 @@ static void drawTexturedSpan(Framebuffer& fb, std::vector<float>& depthBuffer,
         float v = static_cast<float>(y - wallTop) / wallHeightScreen;
         uint32_t texel = tex.sample(u, v);
 
-        uint8_t r = static_cast<uint8_t>((texel & 0xFF) * shade);
-        uint8_t g = static_cast<uint8_t>(((texel >> 8) & 0xFF) * shade);
-        uint8_t b = static_cast<uint8_t>(((texel >> 16) & 0xFF) * shade);
+        uint8_t r = static_cast<uint8_t>(texel & 0xFF);
+        uint8_t g = static_cast<uint8_t>((texel >> 8) & 0xFF);
+        uint8_t b = static_cast<uint8_t>((texel >> 16) & 0xFF);
 
         size_t idx = static_cast<size_t>(y * fb.width + col);
-        fb.pixels[idx] = Framebuffer::rgba(r, g, b);
+        fb.pixels[idx] = shadeRGBA(r, g, b, shade);
         depthBuffer[idx] = z;
     }
 }
@@ -59,6 +67,16 @@ void Renderer::renderSector(Framebuffer& fb, const World& world, const TextureMa
     float halfW = fb.width * 0.5f;
     float halfH = fb.height * 0.5f;
     float focalLen = halfW / std::tan(fov * 0.5f);
+
+    float muzzleBoost = (player.shootTimer > 0.10f) ? ((player.shootTimer - 0.10f) / 0.12f) * 0.70f : 0.0f;
+
+    uint8_t ceilR = static_cast<uint8_t>(sector.ceilingColor & 0xFF);
+    uint8_t ceilG = static_cast<uint8_t>((sector.ceilingColor >> 8) & 0xFF);
+    uint8_t ceilB = static_cast<uint8_t>((sector.ceilingColor >> 16) & 0xFF);
+
+    uint8_t floorR = static_cast<uint8_t>(sector.floorColor & 0xFF);
+    uint8_t floorG = static_cast<uint8_t>((sector.floorColor >> 8) & 0xFF);
+    uint8_t floorB = static_cast<uint8_t>((sector.floorColor >> 16) & 0xFF);
 
     for (const auto& wall : sector.walls)
     {
@@ -154,23 +172,59 @@ void Renderer::renderSector(Framebuffer& fb, const World& world, const TextureMa
             int cTop = static_cast<int>(std::ceil((1.0f - t) * sy0_ceil  + t * sy1_ceil));
             int cBot = static_cast<int>(std::floor((1.0f - t) * sy0_floor + t * sy1_floor));
 
+            float colRatio = (static_cast<float>(col) - halfW) / focalLen;
+            float rayDirX = cosA - colRatio * sinA;
+            float rayDirY = sinA + colRatio * cosA;
+
             for (int y = curTop; y < std::min(cTop, curBot + 1); ++y)
             {
                 size_t idx = static_cast<size_t>(y * fb.width + col);
-                fb.pixels[idx] = sector.ceilingColor;
                 if (y < static_cast<int>(halfH) && eyeCeil < 0.0f)
-                    depthBuffer[idx] = (eyeCeil * focalLen) / (static_cast<float>(y) - halfH);
+                {
+                    float zc = (eyeCeil * focalLen) / (static_cast<float>(y) - halfH);
+                    float wx = player.position.x + zc * rayDirX;
+                    float wy = player.position.y + zc * rayDirY;
+                    float gx = wx * 0.25f - std::floor(wx * 0.25f);
+                    float gy = wy * 0.25f - std::floor(wy * 0.25f);
+                    float pat = (gx < 0.06f || gy < 0.06f) ? 0.65f : 1.0f;
+                    float cs = std::clamp(1.0f - (zc / 42.0f), 0.14f, 1.0f) * sector.lightLevel;
+                    if (muzzleBoost > 0.0f && zc < 12.0f) cs += muzzleBoost * (1.0f - zc / 12.0f);
+                    fb.pixels[idx] = shadeRGBA(ceilR, ceilG, ceilB, cs * pat);
+                    depthBuffer[idx] = zc;
+                }
+                else
+                {
+                    fb.pixels[idx] = shadeRGBA(ceilR, ceilG, ceilB, sector.lightLevel);
+                }
             }
 
             for (int y = std::max(cBot + 1, curTop); y <= curBot; ++y)
             {
                 size_t idx = static_cast<size_t>(y * fb.width + col);
-                fb.pixels[idx] = sector.floorColor;
                 if (y > static_cast<int>(halfH) && eyeFloor > 0.0f)
-                    depthBuffer[idx] = (eyeFloor * focalLen) / (static_cast<float>(y) - halfH);
+                {
+                    float zf = (eyeFloor * focalLen) / (static_cast<float>(y) - halfH);
+                    float wx = player.position.x + zf * rayDirX;
+                    float wy = player.position.y + zf * rayDirY;
+                    float fx = wx * 0.5f - std::floor(wx * 0.5f);
+                    float fy = wy * 0.5f - std::floor(wy * 0.5f);
+                    int parity = (static_cast<int>(std::floor(wx * 0.5f)) + static_cast<int>(std::floor(wy * 0.5f))) & 1;
+                    float pat = (fx < 0.05f || fy < 0.05f) ? 0.56f : (parity ? 1.12f : 0.92f);
+                    float fs = std::clamp(1.0f - (zf / 42.0f), 0.14f, 1.0f) * sector.lightLevel;
+                    if (muzzleBoost > 0.0f && zf < 12.0f) fs += muzzleBoost * (1.0f - zf / 12.0f);
+                    fb.pixels[idx] = shadeRGBA(floorR, floorG, floorB, fs * pat);
+                    depthBuffer[idx] = zf;
+                }
+                else
+                {
+                    fb.pixels[idx] = shadeRGBA(floorR, floorG, floorB, sector.lightLevel);
+                }
             }
 
             float shade = std::clamp(1.0f - (z / 42.0f), 0.15f, 1.0f) * sector.lightLevel;
+            if (muzzleBoost > 0.0f && z < 12.0f)
+                shade += muzzleBoost * (1.0f - z / 12.0f);
+
             float wallHeightScreen = static_cast<float>(cBot - cTop);
             if (wallHeightScreen < 1.0f) wallHeightScreen = 1.0f;
 
@@ -277,7 +331,8 @@ void Renderer::renderEntities(Framebuffer& fb, const std::vector<Entity>& entiti
         int startY = std::max(0, static_cast<int>(std::ceil(yTopF)));
         int endY = std::min(fb.height - 1, static_cast<int>(std::floor(yBotF)));
 
-        float shade = std::clamp(1.0f - (ps.z / 42.0f), 0.2f, 1.0f);
+        bool selfLit = (e.type == EntityType::Projectile || e.type == EntityType::Spark || e.type == EntityType::Keycard || e.type == EntityType::Console);
+        float shade = selfLit ? 1.0f : std::clamp(1.0f - (ps.z / 42.0f), 0.2f, 1.0f);
 
         for (int col = startX; col <= endX; ++col)
         {

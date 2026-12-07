@@ -14,6 +14,9 @@ struct Player
     float shootTimer{0.0f};
     int ammo{12};
     int reserveAmmo{12};
+    int shells{0};
+    int weaponIndex{0};
+    bool hasShotgun{false};
     int hp{100};
     int maxHp{100};
     bool hasKeycard{false};
