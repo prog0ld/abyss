@@ -16,6 +16,15 @@ static inline uint32_t shadeRGBA_RGB(uint8_t r, uint8_t g, uint8_t b, float sr, 
     return Framebuffer::rgba(static_cast<uint8_t>(rr), static_cast<uint8_t>(gg), static_cast<uint8_t>(bb));
 }
 
+static inline void computeLight(float z, const Sector& sector, float muzzleBoost, float& sr, float& sg, float& sb)
+{
+    float fog = std::clamp(1.0f - (z / 36.0f), 0.14f, 1.0f);
+    float mb = (muzzleBoost > 0.0f && z < 11.0f) ? muzzleBoost * (1.0f - z / 11.0f) : 0.0f;
+    sr = fog * sector.lightR + mb;
+    sg = fog * sector.lightG + mb * 0.8f;
+    sb = fog * sector.lightB + mb * 0.4f;
+}
+
 static void drawTexturedSpan(Framebuffer& fb, std::vector<float>& depthBuffer,
                              const WallTexture& tex, int col, int yTop, int yBot,
                              int wallTop, float wallHeightScreen, float u, float z,
@@ -27,12 +36,12 @@ static void drawTexturedSpan(Framebuffer& fb, std::vector<float>& depthBuffer,
         float v = static_cast<float>(y - wallTop) / wallHeightScreen;
         uint32_t texel = tex.sample(u, v);
 
-        uint8_t r = static_cast<uint8_t>(texel & 0xFF);
-        uint8_t g = static_cast<uint8_t>((texel >> 8) & 0xFF);
-        uint8_t b = static_cast<uint8_t>((texel >> 16) & 0xFF);
-
         size_t idx = static_cast<size_t>(y * fb.width + col);
-        fb.pixels[idx] = shadeRGBA_RGB(r, g, b, sr, sg, sb);
+        fb.pixels[idx] = shadeRGBA_RGB(
+            static_cast<uint8_t>(texel & 0xFF),
+            static_cast<uint8_t>((texel >> 8) & 0xFF),
+            static_cast<uint8_t>((texel >> 16) & 0xFF),
+            sr, sg, sb);
         depthBuffer[idx] = z;
     }
 }
@@ -43,25 +52,39 @@ void Renderer::render(Framebuffer& fb, const World& world, const TextureManager&
     fb.clear(10, 12, 16);
     depthBuffer.assign(static_cast<size_t>(fb.width * fb.height), 1e9f);
 
-    std::vector<int> topClip(fb.width, 0);
-    std::vector<int> botClip(fb.width, fb.height - 1);
+    if (clipTopPool.size() != static_cast<size_t>(MAX_PORTAL_DEPTH + 2))
+    {
+        clipTopPool.assign(MAX_PORTAL_DEPTH + 2, std::vector<int>(fb.width, 0));
+        clipBotPool.assign(MAX_PORTAL_DEPTH + 2, std::vector<int>(fb.width, fb.height - 1));
+    }
+    else if (!clipTopPool.empty() && static_cast<int>(clipTopPool[0].size()) != fb.width)
+    {
+        for (auto& v : clipTopPool) v.resize(fb.width);
+        for (auto& v : clipBotPool) v.resize(fb.width);
+    }
+
+    std::fill(clipTopPool[0].begin(), clipTopPool[0].end(), 0);
+    std::fill(clipBotPool[0].begin(), clipBotPool[0].end(), fb.height - 1);
 
     int startSector = player.currentSector;
     if (startSector < 0 || startSector >= static_cast<int>(world.sectors.size()))
         startSector = 0;
 
-    renderSector(fb, world, textures, player, startSector, 0, fb.width - 1, topClip, botClip, 0);
+    renderSector(fb, world, textures, player, startSector, 0, fb.width - 1, 0);
     renderEntities(fb, entities, textures, player);
 }
 
 void Renderer::renderSector(Framebuffer& fb, const World& world, const TextureManager& textures, const Player& player,
-                            int sectorId, int startCol, int endCol,
-                            std::vector<int>& topClip, std::vector<int>& botClip, int depth)
+                            int sectorId, int startCol, int endCol, int depth)
 {
-    if (depth > 16 || startCol > endCol)
+    if (depth > MAX_PORTAL_DEPTH || startCol > endCol)
         return;
 
     const Sector& sector = world.sectors[sectorId];
+    std::vector<int>& topClip = clipTopPool[depth];
+    std::vector<int>& botClip = clipBotPool[depth];
+    std::vector<int>& nextTop = clipTopPool[depth + 1];
+    std::vector<int>& nextBot = clipBotPool[depth + 1];
 
     float cosA = std::cos(player.angle);
     float sinA = std::sin(player.angle);
@@ -154,20 +177,23 @@ void Renderer::renderSector(Framebuffer& fb, const World& world, const TextureMa
         int texIndex = std::clamp(wall.textureId, 0, static_cast<int>(textures.textures.size()) - 1);
         const WallTexture& tex = textures.textures[texIndex];
 
-        std::vector<int> portalTop(fb.width, fb.height);
-        std::vector<int> portalBot(fb.width, -1);
-
         for (int col = wallStart; col <= wallEnd; ++col)
         {
             int curTop = topClip[col];
             int curBot = botClip[col];
             if (curTop > curBot)
+            {
+                if (isPortal)
+                {
+                    nextTop[col] = fb.height;
+                    nextBot[col] = -1;
+                }
                 continue;
+            }
 
             float t = (col - sx0) * invSpan;
             float invZ = (1.0f - t) / z0 + t / z1;
             float z = 1.0f / invZ;
-
             float u = ((1.0f - t) * (u0 / z0) + t * (u1 / z1)) / invZ;
 
             int cTop = static_cast<int>(std::ceil((1.0f - t) * sy0_ceil  + t * sy1_ceil));
@@ -184,16 +210,15 @@ void Renderer::renderSector(Framebuffer& fb, const World& world, const TextureMa
                 if (denom < -0.5f && eyeCeil < 0.0f)
                 {
                     float zc = (eyeCeil * focalLen) / denom;
-                    float wx = player.position.x + zc * rayDirX;
-                    float wy = player.position.y + zc * rayDirY;
-                    uint32_t texel = ceilTex.sample(wx * 0.4f, wy * 0.4f);
-                    float fog = std::clamp(1.0f - (zc / 36.0f), 0.14f, 1.0f);
-                    float mb = (muzzleBoost > 0.0f && zc < 11.0f) ? muzzleBoost * (1.0f - zc / 11.0f) : 0.0f;
+                    uint32_t texel = ceilTex.sample((player.position.x + zc * rayDirX) * 0.4f,
+                                                    (player.position.y + zc * rayDirY) * 0.4f);
+                    float sr, sg, sb;
+                    computeLight(zc, sector, muzzleBoost, sr, sg, sb);
                     fb.pixels[idx] = shadeRGBA_RGB(
                         static_cast<uint8_t>(texel & 0xFF),
                         static_cast<uint8_t>((texel >> 8) & 0xFF),
                         static_cast<uint8_t>((texel >> 16) & 0xFF),
-                        fog * sector.lightR + mb, fog * sector.lightG + mb * 0.8f, fog * sector.lightB + mb * 0.4f);
+                        sr, sg, sb);
                     depthBuffer[idx] = zc;
                 }
                 else
@@ -209,16 +234,15 @@ void Renderer::renderSector(Framebuffer& fb, const World& world, const TextureMa
                 if (denom > 0.5f && eyeFloor > 0.0f)
                 {
                     float zf = (eyeFloor * focalLen) / denom;
-                    float wx = player.position.x + zf * rayDirX;
-                    float wy = player.position.y + zf * rayDirY;
-                    uint32_t texel = floorTex.sample(wx * 0.5f, wy * 0.5f);
-                    float fog = std::clamp(1.0f - (zf / 36.0f), 0.14f, 1.0f);
-                    float mb = (muzzleBoost > 0.0f && zf < 11.0f) ? muzzleBoost * (1.0f - zf / 11.0f) : 0.0f;
+                    uint32_t texel = floorTex.sample((player.position.x + zf * rayDirX) * 0.5f,
+                                                     (player.position.y + zf * rayDirY) * 0.5f);
+                    float sr, sg, sb;
+                    computeLight(zf, sector, muzzleBoost, sr, sg, sb);
                     fb.pixels[idx] = shadeRGBA_RGB(
                         static_cast<uint8_t>(texel & 0xFF),
                         static_cast<uint8_t>((texel >> 8) & 0xFF),
                         static_cast<uint8_t>((texel >> 16) & 0xFF),
-                        fog * sector.lightR + mb, fog * sector.lightG + mb * 0.8f, fog * sector.lightB + mb * 0.4f);
+                        sr, sg, sb);
                     depthBuffer[idx] = zf;
                 }
                 else
@@ -227,11 +251,8 @@ void Renderer::renderSector(Framebuffer& fb, const World& world, const TextureMa
                 }
             }
 
-            float fog = std::clamp(1.0f - (z / 36.0f), 0.14f, 1.0f);
-            float mb = (muzzleBoost > 0.0f && z < 11.0f) ? muzzleBoost * (1.0f - z / 11.0f) : 0.0f;
-            float sr = fog * sector.lightR + mb;
-            float sg = fog * sector.lightG + mb * 0.8f;
-            float sb = fog * sector.lightB + mb * 0.4f;
+            float sr, sg, sb;
+            computeLight(z, sector, muzzleBoost, sr, sg, sb);
 
             float wallHeightScreen = static_cast<float>(cBot - cTop);
             if (wallHeightScreen < 1.0f) wallHeightScreen = 1.0f;
@@ -256,25 +277,16 @@ void Renderer::renderSector(Framebuffer& fb, const World& world, const TextureMa
                 int stepBot = safeClamp(cBot, curTop, curBot);
                 drawTexturedSpan(fb, depthBuffer, tex, col, stepFloorTop, stepBot, cTop, wallHeightScreen, u, z, sr, sg, sb);
 
-                portalTop[col] = safeClamp(std::max(cTop, ncTop), curTop, curBot);
-                portalBot[col] = safeClamp(std::min(cBot, ncBot), curTop, curBot);
+                nextTop[col] = safeClamp(std::max(cTop, ncTop), curTop, curBot);
+                nextBot[col] = safeClamp(std::min(cBot, ncBot), curTop, curBot);
             }
         }
 
         if (isPortal)
         {
-            std::vector<int> subTop = topClip;
-            std::vector<int> subBot = botClip;
+            renderSector(fb, world, textures, player, wall.portalSector, wallStart, wallEnd, depth + 1);
             for (int col = wallStart; col <= wallEnd; ++col)
-            {
-                subTop[col] = portalTop[col];
-                subBot[col] = portalBot[col];
-            }
-
-            renderSector(fb, world, textures, player, wall.portalSector, wallStart, wallEnd, subTop, subBot, depth + 1);
-
-            for (int col = wallStart; col <= wallEnd; ++col)
-                topClip[col] = subTop[col];
+                topClip[col] = nextTop[col];
         }
     }
 }
@@ -291,16 +303,7 @@ void Renderer::renderEntities(Framebuffer& fb, const std::vector<Entity>& entiti
     float halfH = fb.height * 0.5f + shakeY;
     float focalLen = halfW / std::tan(fov * 0.5f);
 
-    struct ProjectedSprite
-    {
-        size_t index;
-        float x;
-        float z;
-    };
-
-    std::vector<ProjectedSprite> visible;
-    visible.reserve(entities.size());
-
+    visibleSprites.clear();
     for (size_t i = 0; i < entities.size(); ++i)
     {
         const Entity& e = entities[i];
@@ -313,14 +316,14 @@ void Renderer::renderEntities(Framebuffer& fb, const std::vector<Entity>& entiti
         float x = -dx * sinA + dy * cosA;
         if (z <= 0.2f) continue;
 
-        visible.push_back({i, x, z});
+        visibleSprites.push_back({i, x, z});
     }
 
-    std::sort(visible.begin(), visible.end(), [](const ProjectedSprite& a, const ProjectedSprite& b) {
+    std::sort(visibleSprites.begin(), visibleSprites.end(), [](const ProjectedSprite& a, const ProjectedSprite& b) {
         return a.z > b.z;
     });
 
-    for (const auto& ps : visible)
+    for (const auto& ps : visibleSprites)
     {
         const Entity& e = entities[ps.index];
         int texIdx = std::clamp(e.textureId, 0, static_cast<int>(textures.sprites.size()) - 1);

@@ -24,7 +24,7 @@ void Application::setupWorld()
     entry.addWall(Vec2{0.0f, 4.0f},  Vec2{0.0f, 0.0f},  -1, 0);
     world.addSector(entry);
 
-    // 1: Central Junction Corridor (X: 5..9, Y: 12..28) — emergency red glow
+    // 1: Central Junction Corridor (X: 5..9, Y: 12..28) - emergency red glow
     Sector junction(0.2f, 2.8f, Framebuffer::rgba(58, 48, 48), Framebuffer::rgba(32, 20, 20),
                     0.95f, 0.48f, 0.48f, 5, 2);
     junction.addWall(Vec2{5.0f, 12.0f}, Vec2{9.0f, 12.0f},  0, 1);
@@ -37,7 +37,7 @@ void Application::setupWorld()
     junction.addWall(Vec2{5.0f, 18.0f}, Vec2{5.0f, 12.0f}, -1, 2);
     world.addSector(junction);
 
-    // 2: Reactor Core Atrium (X: -6..20, Y: 29..47) — electric cyan glow
+    // 2: Reactor Core Atrium (X: -6..20, Y: 29..47) - cyan glow
     Sector reactor(0.0f, 5.5f, Framebuffer::rgba(45, 55, 68), Framebuffer::rgba(20, 28, 38),
                    0.58f, 0.85f, 1.05f, 5, 3);
     reactor.addWall(Vec2{5.0f, 29.0f},  Vec2{9.0f, 29.0f},   6, 1);
@@ -69,7 +69,7 @@ void Application::setupWorld()
     security.addWall(Vec2{-12.0f, 4.0f},  Vec2{-12.0f, 1.0f}, -1, 3);
     world.addSector(security);
 
-    // 4: Purge Control Sanctum (X: 1..13, Y: 47..56) — raised +0.5m platform
+    // 4: Purge Control Sanctum (X: 1..13, Y: 47..56) - raised +0.5m platform
     Sector sanctum(0.5f, 3.8f, Framebuffer::rgba(48, 62, 68), Framebuffer::rgba(22, 32, 36),
                    0.68f, 0.96f, 1.04f, 5, 3);
     sanctum.addWall(Vec2{4.0f, 47.0f},  Vec2{10.0f, 47.0f},  2, 1);
@@ -89,7 +89,7 @@ void Application::setupWorld()
     secDoor.addWall(Vec2{-1.0f, 4.0f}, Vec2{0.0f, 4.0f},  -1, 0);
     world.addSector(secDoor);
 
-    // 6: Reactor Airlock (X: 5..9, Y: 28..29) — locked, requires Blue Keycard
+    // 6: Reactor Airlock (X: 5..9, Y: 28..29) - locked door
     Sector reactDoor(0.2f, 0.2f, Framebuffer::rgba(50, 35, 35), Framebuffer::rgba(30, 20, 20),
                      0.85f, 0.65f, 0.65f, 5, 2);
     reactDoor.addWall(Vec2{5.0f, 28.0f}, Vec2{9.0f, 28.0f},  1, 1);
@@ -98,7 +98,7 @@ void Application::setupWorld()
     reactDoor.addWall(Vec2{5.0f, 29.0f}, Vec2{5.0f, 28.0f}, -1, 0);
     world.addSector(reactDoor);
 
-    // 7: Lower Bio-Vats (X: 14..28, Y: -2..12) — toxic green glow
+    // 7: Lower Bio-Vats (X: 14..28, Y: -2..12) - toxic green glow
     Sector bio( -0.4f, 3.5f, Framebuffer::rgba(42, 58, 44), Framebuffer::rgba(18, 28, 20),
                 0.55f, 0.95f, 0.60f, 4, 2);
     bio.addWall(Vec2{14.0f, -2.0f}, Vec2{28.0f, -2.0f}, -1, 2);
@@ -124,7 +124,7 @@ void Application::setupWorld()
     medbay.addWall(Vec2{-9.0f, 23.0f}, Vec2{-9.0f, 12.0f}, -1, 0);
     world.addSector(medbay);
 
-    // 9: Raised Catwalk (X: 9..15, Y: 14..24) — +0.6m sniper ledge
+    // 9: Raised Catwalk (X: 9..15, Y: 14..24) - +0.6m ledge
     Sector catwalk(0.6f, 3.2f, Framebuffer::rgba(62, 54, 44), Framebuffer::rgba(30, 26, 22),
                    0.92f, 0.78f, 0.58f, 5, 2);
     catwalk.addWall(Vec2{9.0f, 14.0f},  Vec2{15.0f, 14.0f}, -1, 2);
@@ -137,7 +137,7 @@ void Application::setupWorld()
     catwalk.addWall(Vec2{9.0f, 18.0f},  Vec2{9.0f, 14.0f},  -1, 2);
     world.addSector(catwalk);
 
-    // 10: Server Vault (X: -21..-12, Y: 2..11) — cold blue server glow
+    // 10: Server Vault (X: -21..-12, Y: 2..11) - blue glow
     Sector vault(0.3f, 2.9f, Framebuffer::rgba(40, 48, 66), Framebuffer::rgba(18, 22, 32),
                  0.58f, 0.78f, 1.05f, 5, 3);
     vault.addWall(Vec2{-21.0f, 2.0f},  Vec2{-12.0f, 2.0f},  -1, 3);
@@ -148,7 +148,7 @@ void Application::setupWorld()
     vault.addWall(Vec2{-21.0f, 11.0f}, Vec2{-21.0f, 2.0f},  -1, 3);
     world.addSector(vault);
 
-    // 11: East Armory & Loading Bay (X: 15..27, Y: 12..24) — warm amber warehouse
+    // 11: East Armory & Loading Bay (X: 15..27, Y: 12..24) - amber lighting
     Sector armory(-0.1f, 3.6f, Framebuffer::rgba(64, 54, 42), Framebuffer::rgba(30, 26, 20),
                   0.96f, 0.80f, 0.56f, 4, 2);
     armory.addWall(Vec2{15.0f, 12.0f}, Vec2{18.0f, 12.0f}, -1, 2);
@@ -213,9 +213,9 @@ void Application::setupWorld()
     entities.push_back({EntityType::Medkit,  Vec2{2.5f,  53.5f},  0.5f, 0.8f, 0.7f, 1, true});
     entities.push_back({EntityType::AmmoBox, Vec2{11.5f, 53.5f},  0.5f, 0.8f, 0.7f, 2, true});
 
-    // 22 Aggressive Hostiles (14 Stalkers + 8 Plasma Spitters)
+    // 22 enemies (14 Stalkers + 8 Spitters)
     entities.push_back({EntityType::Enemy,   Vec2{7.0f,  19.0f},  0.2f, 1.1f, 1.6f, 3, true, 105});
-    entities.push_back({EntityType::Spitter, Vec2{12.5f, 21.5f},  0.6f, 1.2f, 1.8f, 5, true, 140}); // Raised sniper!
+    entities.push_back({EntityType::Spitter, Vec2{12.5f, 21.5f},  0.6f, 1.2f, 1.8f, 5, true, 140});
     entities.push_back({EntityType::Enemy,   Vec2{18.0f,  2.0f}, -0.4f, 1.1f, 1.6f, 3, true, 105});
     entities.push_back({EntityType::Enemy,   Vec2{24.0f,  2.0f}, -0.4f, 1.1f, 1.6f, 3, true, 105});
     entities.push_back({EntityType::Spitter, Vec2{25.5f,  7.0f}, -0.4f, 1.2f, 1.8f, 5, true, 145});
@@ -239,12 +239,14 @@ void Application::setupWorld()
 
     totalEnemies = 22;
 
-    // Final Reactor Purge Console in Sanctum
+    world.buildConnectivityMatrix();
+
+    // Purge Console in Sanctum
     entities.push_back({EntityType::Console, Vec2{7.0f, 54.0f}, 0.5f, 1.6f, 2.2f, 4, true});
 
     player = Player(Vec2{7.0f, 4.0f}, 1.57f, 1.6f, 0);
     promptText.clear();
-    statusMessage = "CONTAINMENT BREACH — LOCATE BLUE KEYCARD IN SERVER VAULT";
+    statusMessage = "CONTAINMENT BREACH - LOCATE BLUE KEYCARD IN SERVER VAULT";
     statusMessageTimer = 4.0f;
     damageFlashTimer = 0.0f;
     hitMarkerTimer = 0.0f;
@@ -255,7 +257,7 @@ void Application::setupWorld()
 
 void Application::init()
 {
-    InitWindow(WIN_WIDTH, WIN_HEIGHT, "ABYSS — Sector FPS Engine");
+    InitWindow(WIN_WIDTH, WIN_HEIGHT, "ABYSS");
     SetTargetFPS(60);
 
     textures.init();
@@ -429,8 +431,10 @@ void Application::handleShooting(const std::vector<bool>& blocked)
     if (player.weaponIndex == 0)
     {
         fireRay(player.angle, 55, 2.7f, 0.85f, blocked);
+        return;
     }
-    else if (player.weaponIndex == 1)
+
+    if (player.weaponIndex == 1)
     {
         fireRay(player.angle, 38, 65.0f, 0.35f, blocked);
     }
@@ -444,6 +448,16 @@ void Application::handleShooting(const std::vector<bool>& blocked)
     {
         float jitter = (std::sin(elapsedTime * 73.0f) * 0.025f);
         fireRay(player.angle + jitter, 24, 65.0f, 0.20f, blocked);
+    }
+
+    // gunshot wakes enemies in current or adjacent connected sectors
+    for (auto& e : entities)
+    {
+        if (!e.active || e.alerted) continue;
+        if (e.type != EntityType::Enemy && e.type != EntityType::Spitter) continue;
+        int eSec = world.findSector(e.position);
+        if (eSec == player.currentSector || world.areConnected(player.currentSector, eSec))
+            e.alerted = true;
     }
 }
 
@@ -654,7 +668,7 @@ void Application::update(float dt)
     if (damageFlashTimer > 0.0f) damageFlashTimer -= dt;
     if (hitMarkerTimer > 0.0f) hitMarkerTimer -= dt;
 
-    // Emergency red strobe in Hallway (Sector 1) + eerie toxic flicker in Bio-Vats (Sector 7)
+    // animated sector lights
     float pulse = 0.5f + 0.5f * std::sin(elapsedTime * 5.0f);
     world.sectors[1].lightR = 0.65f + 0.45f * pulse;
     world.sectors[1].lightG = 0.35f + 0.15f * pulse;
@@ -667,7 +681,7 @@ void Application::update(float dt)
     {
         player.update(dt);
 
-        // Footstep sound synced with walk bob cycle
+        // footsteps
         if (player.walkTimer > 0.0f)
         {
             float sNow = std::sin(player.walkTimer);
@@ -735,7 +749,7 @@ void Application::update(float dt)
         {
             if (d.requiresKeycard && !player.hasKeycard)
             {
-                promptText = d.label + " LOCKED — NEEDS BLUE KEYCARD";
+                promptText = d.label + " LOCKED - NEEDS BLUE KEYCARD";
                 if (IsKeyPressed(KEY_E)) sfx.play(sfx.locked);
             }
             else
@@ -820,7 +834,7 @@ void Application::drawWeaponHUD()
         return;
     }
 
-    // Fallback procedural Doom-centered weapon if PNGs aren't placed yet
+    // fallback shapes when weapon PNGs are missing
     float recoilY = (player.shootTimer > 0.0f) ? 20.0f : 0.0f;
     int gx = static_cast<int>(WIN_WIDTH * 0.5f + bobX);
     int gy = static_cast<int>(WIN_HEIGHT - 135 + bobY + recoilY);
@@ -944,14 +958,21 @@ void Application::drawMinimap()
 
     for (size_t i = 0; i < world.sectors.size(); ++i)
     {
+        bool isDoorSec = false;
+        Color doorCol = ORANGE;
+        for (const auto& d : doors)
+        {
+            if (static_cast<int>(i) == d.sectorId)
+            {
+                isDoorSec = true;
+                doorCol = d.isOpen ? GREEN : ORANGE;
+                break;
+            }
+        }
         for (const auto& w : world.sectors[i].walls)
         {
-            Color col = (w.portalSector >= 0) ? Color{50, 200, 255, 200} : Color{160, 160, 160, 255};
-            for (const auto& d : doors)
-            {
-                if (static_cast<int>(i) == d.sectorId)
-                    col = d.isOpen ? GREEN : ORANGE;
-            }
+            Color col = isDoorSec ? doorCol
+                      : ((w.portalSector >= 0) ? Color{50, 200, 255, 200} : Color{160, 160, 160, 255});
             DrawLine(static_cast<int>(offX + w.p0.x * s), static_cast<int>(offY + (58.0f - w.p0.y) * s),
                      static_cast<int>(offX + w.p1.x * s), static_cast<int>(offY + (58.0f - w.p1.y) * s), col);
         }
@@ -1008,7 +1029,7 @@ void Application::drawTitleOverlay()
 void Application::drawEndOverlay()
 {
     DrawRectangle(0, 0, WIN_WIDTH, WIN_HEIGHT, Color{0, 0, 0, 195});
-    const char* title = (state == GameState::Won) ? "INCIDENT CONTAINED — YOU ESCAPED!" : "CRITICAL INJURY — SIGNAL LOST";
+    const char* title = (state == GameState::Won) ? "INCIDENT CONTAINED - YOU ESCAPED!" : "CRITICAL INJURY - SIGNAL LOST";
     Color titleCol = (state == GameState::Won) ? GREEN : RED;
     int tw = MeasureText(title, 34);
     DrawText(title, WIN_WIDTH / 2 - tw / 2, WIN_HEIGHT / 2 - 60, 34, titleCol);
