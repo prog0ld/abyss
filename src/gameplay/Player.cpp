@@ -23,9 +23,9 @@ void Player::update(float dt)
 
     if (move.length() > 0.0001f)
     {
-        float speed = IsKeyDown(KEY_LEFT_SHIFT) ? (moveSpeed * 1.5f) : moveSpeed;
+        float speed = IsKeyDown(KEY_LEFT_SHIFT) ? (moveSpeed * 1.4f) : moveSpeed;
         position += move.normalized() * (speed * dt);
-        walkTimer += dt * (IsKeyDown(KEY_LEFT_SHIFT) ? 13.0f : 10.0f);
+        walkTimer += dt * (IsKeyDown(KEY_LEFT_SHIFT) ? 14.0f : 11.0f);
     }
     else
     {
@@ -33,7 +33,7 @@ void Player::update(float dt)
     }
 
     if (shootTimer > 0.0f)
-    {
         shootTimer -= dt;
-    }
+    if (screenShake > 0.0f)
+        screenShake = std::max(0.0f, screenShake - dt * 28.0f);
 }

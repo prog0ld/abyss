@@ -34,7 +34,7 @@ struct Application
     World world;
     std::vector<Door> doors;
     std::vector<Entity> entities;
-    Player player{Vec2{12.0f, 12.0f}, 1.57f, 1.6f, 0};
+    Player player{Vec2{7.0f, 4.0f}, 1.57f, 1.6f, 0};
 
     GameState state{GameState::Title};
     std::string promptText;
@@ -43,7 +43,9 @@ struct Application
     float damageFlashTimer{0.0f};
     float hitMarkerTimer{0.0f};
     float elapsedTime{0.0f};
+    float prevWalkSin{0.0f};
     int kills{0};
+    int totalEnemies{0};
     bool isInitialized{false};
 
     void init();
@@ -56,7 +58,8 @@ private:
     void setupWorld();
     std::vector<bool> getBlockedSectors() const;
     void resolveCollisions(Vec2& pos, int sectorId, float radius, const std::vector<bool>& blocked);
-    void fireRay(float rayAngle, int damage, const std::vector<bool>& blocked);
+    float castRayWithCrates(const Vec2& origin, const Vec2& dir, float maxDist, const std::vector<bool>& blocked) const;
+    void fireRay(float rayAngle, int damage, float maxDist, float knockback, const std::vector<bool>& blocked);
     void handleShooting(const std::vector<bool>& blocked);
     void updateEntities(float dt, const std::vector<bool>& blocked);
     void drawWeaponHUD();

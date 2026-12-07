@@ -7,6 +7,8 @@ enum class EntityType
     Medkit,
     AmmoBox,
     Shotgun,
+    MachineGun,
+    Crate,
     Enemy,
     Spitter,
     Projectile,
@@ -29,4 +31,5 @@ struct Entity
     float attackCooldown{0.0f};
     float lifeTimer{0.0f};
     Vec2 velocity{0.0f, 0.0f};
+    bool alerted{false};
 };

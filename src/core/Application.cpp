@@ -9,162 +9,247 @@ void Application::setupWorld()
     doors.clear();
     entities.clear();
 
-    // Sector 0: Central Laboratory (24x24m)
-    Sector lab(0.0f, 3.6f, Framebuffer::rgba(35, 38, 44), Framebuffer::rgba(22, 24, 28), 0.92f);
-    lab.addWall(Vec2{0.0f, 0.0f},   Vec2{9.0f, 0.0f},  -1, 0);
-    lab.addWall(Vec2{9.0f, 0.0f},   Vec2{15.0f, 0.0f},  7, 1);
-    lab.addWall(Vec2{15.0f, 0.0f},  Vec2{24.0f, 0.0f}, -1, 0);
-    lab.addWall(Vec2{24.0f, 0.0f},  Vec2{24.0f, 9.0f}, -1, 0);
-    lab.addWall(Vec2{24.0f, 9.0f},  Vec2{24.0f, 15.0f}, 4, 1);
-    lab.addWall(Vec2{24.0f, 15.0f}, Vec2{24.0f, 24.0f},-1, 0);
-    lab.addWall(Vec2{24.0f, 24.0f}, Vec2{14.0f, 24.0f},-1, 0);
-    lab.addWall(Vec2{14.0f, 24.0f}, Vec2{10.0f, 24.0f}, 1, 1);
-    lab.addWall(Vec2{10.0f, 24.0f}, Vec2{0.0f, 24.0f}, -1, 0);
-    lab.addWall(Vec2{0.0f, 24.0f},  Vec2{0.0f, 15.0f}, -1, 0);
-    lab.addWall(Vec2{0.0f, 15.0f},  Vec2{0.0f, 9.0f},   5, 1);
-    lab.addWall(Vec2{0.0f, 9.0f},   Vec2{0.0f, 0.0f},  -1, 0);
-    world.addSector(lab);
+    // 0: Entry Decontamination Hall (X: 0..14, Y: 0..12)
+    Sector entry(0.0f, 3.2f, Framebuffer::rgba(60, 65, 72), Framebuffer::rgba(30, 34, 40),
+                 0.82f, 0.88f, 0.96f, 4, 2);
+    entry.addWall(Vec2{0.0f, 0.0f},  Vec2{14.0f, 0.0f}, -1, 0);
+    entry.addWall(Vec2{14.0f, 0.0f}, Vec2{14.0f, 4.0f}, -1, 0);
+    entry.addWall(Vec2{14.0f, 4.0f}, Vec2{14.0f, 8.0f},  7, 1); // East -> Bio-Vats
+    entry.addWall(Vec2{14.0f, 8.0f}, Vec2{14.0f, 12.0f},-1, 0);
+    entry.addWall(Vec2{14.0f, 12.0f},Vec2{9.0f, 12.0f}, -1, 0);
+    entry.addWall(Vec2{9.0f, 12.0f}, Vec2{5.0f, 12.0f},  1, 1); // North -> Junction
+    entry.addWall(Vec2{5.0f, 12.0f}, Vec2{0.0f, 12.0f}, -1, 0);
+    entry.addWall(Vec2{0.0f, 12.0f}, Vec2{0.0f, 8.0f},  -1, 0);
+    entry.addWall(Vec2{0.0f, 8.0f},  Vec2{0.0f, 4.0f},   5, 1); // West -> Security Door
+    entry.addWall(Vec2{0.0f, 4.0f},  Vec2{0.0f, 0.0f},  -1, 0);
+    world.addSector(entry);
 
-    // Sector 1: Maintenance Hallway (4x21m)
-    Sector hall(0.4f, 2.8f, Framebuffer::rgba(45, 38, 35), Framebuffer::rgba(28, 22, 20), 0.78f);
-    hall.addWall(Vec2{10.0f, 24.0f}, Vec2{14.0f, 24.0f},  0, 1);
-    hall.addWall(Vec2{14.0f, 24.0f}, Vec2{14.0f, 45.0f}, -1, 2);
-    hall.addWall(Vec2{14.0f, 45.0f}, Vec2{10.0f, 45.0f},  6, 1);
-    hall.addWall(Vec2{10.0f, 45.0f}, Vec2{10.0f, 24.0f}, -1, 2);
-    world.addSector(hall);
+    // 1: Central Junction Corridor (X: 5..9, Y: 12..28) — emergency red glow
+    Sector junction(0.2f, 2.8f, Framebuffer::rgba(58, 48, 48), Framebuffer::rgba(32, 20, 20),
+                    0.95f, 0.48f, 0.48f, 5, 2);
+    junction.addWall(Vec2{5.0f, 12.0f}, Vec2{9.0f, 12.0f},  0, 1);
+    junction.addWall(Vec2{9.0f, 12.0f}, Vec2{9.0f, 18.0f}, -1, 2);
+    junction.addWall(Vec2{9.0f, 18.0f}, Vec2{9.0f, 22.0f},  9, 1); // East -> Raised Catwalk
+    junction.addWall(Vec2{9.0f, 22.0f}, Vec2{9.0f, 28.0f}, -1, 2);
+    junction.addWall(Vec2{9.0f, 28.0f}, Vec2{5.0f, 28.0f},  6, 1); // North -> Reactor Airlock
+    junction.addWall(Vec2{5.0f, 28.0f}, Vec2{5.0f, 22.0f}, -1, 2);
+    junction.addWall(Vec2{5.0f, 22.0f}, Vec2{5.0f, 18.0f},  8, 1); // West -> Med-Bay
+    junction.addWall(Vec2{5.0f, 18.0f}, Vec2{5.0f, 12.0f}, -1, 2);
+    world.addSector(junction);
 
-    // Sector 2: Reactor Generator Core (28x24m)
-    Sector reactor(0.0f, 6.0f, Framebuffer::rgba(25, 32, 40), Framebuffer::rgba(15, 18, 24), 0.76f);
-    reactor.addWall(Vec2{10.0f, 46.0f}, Vec2{14.0f, 46.0f},  6, 1);
-    reactor.addWall(Vec2{14.0f, 46.0f}, Vec2{26.0f, 46.0f}, -1, 0);
-    reactor.addWall(Vec2{26.0f, 46.0f}, Vec2{26.0f, 54.0f}, -1, 2);
-    reactor.addWall(Vec2{26.0f, 54.0f}, Vec2{26.0f, 62.0f},  9, 1);
-    reactor.addWall(Vec2{26.0f, 62.0f}, Vec2{26.0f, 70.0f}, -1, 2);
-    reactor.addWall(Vec2{26.0f, 70.0f}, Vec2{-2.0f, 70.0f}, -1, 3);
-    reactor.addWall(Vec2{-2.0f, 70.0f}, Vec2{-2.0f, 46.0f}, -1, 2);
-    reactor.addWall(Vec2{-2.0f, 46.0f}, Vec2{10.0f, 46.0f}, -1, 0);
+    // 2: Reactor Core Atrium (X: -6..20, Y: 29..47) — electric cyan glow
+    Sector reactor(0.0f, 5.5f, Framebuffer::rgba(45, 55, 68), Framebuffer::rgba(20, 28, 38),
+                   0.58f, 0.85f, 1.05f, 5, 3);
+    reactor.addWall(Vec2{5.0f, 29.0f},  Vec2{9.0f, 29.0f},   6, 1);
+    reactor.addWall(Vec2{9.0f, 29.0f},  Vec2{20.0f, 29.0f}, -1, 0);
+    reactor.addWall(Vec2{20.0f, 29.0f}, Vec2{20.0f, 35.0f}, -1, 2);
+    reactor.addWall(Vec2{20.0f, 35.0f}, Vec2{20.0f, 41.0f}, 13, 1); // East -> Turbine Room
+    reactor.addWall(Vec2{20.0f, 41.0f}, Vec2{20.0f, 47.0f}, -1, 2);
+    reactor.addWall(Vec2{20.0f, 47.0f}, Vec2{10.0f, 47.0f}, -1, 3);
+    reactor.addWall(Vec2{10.0f, 47.0f}, Vec2{4.0f, 47.0f},   4, 1); // North -> Purge Sanctum
+    reactor.addWall(Vec2{4.0f, 47.0f},  Vec2{-6.0f, 47.0f}, -1, 3);
+    reactor.addWall(Vec2{-6.0f, 47.0f}, Vec2{-6.0f, 41.0f}, -1, 2);
+    reactor.addWall(Vec2{-6.0f, 41.0f}, Vec2{-6.0f, 35.0f}, 12, 1); // West -> Coolant Bay
+    reactor.addWall(Vec2{-6.0f, 35.0f}, Vec2{-6.0f, 29.0f}, -1, 2);
+    reactor.addWall(Vec2{-6.0f, 29.0f}, Vec2{5.0f, 29.0f},  -1, 0);
     world.addSector(reactor);
 
-    // Sector 3: Security & Control Room (13x16m)
-    Sector security(0.0f, 3.0f, Framebuffer::rgba(30, 35, 30), Framebuffer::rgba(20, 24, 20), 0.85f);
-    security.addWall(Vec2{-1.0f, 9.0f},   Vec2{-1.0f, 15.0f},  5, 1);
-    security.addWall(Vec2{-1.0f, 15.0f},  Vec2{-1.0f, 20.0f}, -1, 0);
-    security.addWall(Vec2{-1.0f, 20.0f},  Vec2{-14.0f, 20.0f},-1, 0);
-    security.addWall(Vec2{-14.0f, 20.0f}, Vec2{-14.0f, 15.0f},-1, 3);
-    security.addWall(Vec2{-14.0f, 15.0f}, Vec2{-14.0f, 9.0f}, 10, 1);
-    security.addWall(Vec2{-14.0f, 9.0f},  Vec2{-14.0f, 4.0f}, -1, 3);
-    security.addWall(Vec2{-14.0f, 4.0f},  Vec2{-1.0f, 4.0f},  -1, 0);
-    security.addWall(Vec2{-1.0f, 4.0f},   Vec2{-1.0f, 9.0f},  -1, 0);
+    // 3: Security Checkpoint (X: -12..-1, Y: 1..12)
+    Sector security(0.0f, 2.9f, Framebuffer::rgba(52, 60, 56), Framebuffer::rgba(26, 30, 28),
+                    0.78f, 0.90f, 0.82f, 4, 2);
+    security.addWall(Vec2{-12.0f, 1.0f},  Vec2{-1.0f, 1.0f},  -1, 0);
+    security.addWall(Vec2{-1.0f, 1.0f},   Vec2{-1.0f, 4.0f},  -1, 0);
+    security.addWall(Vec2{-1.0f, 4.0f},   Vec2{-1.0f, 8.0f},   5, 1);
+    security.addWall(Vec2{-1.0f, 8.0f},   Vec2{-1.0f, 12.0f}, -1, 0);
+    security.addWall(Vec2{-1.0f, 12.0f},  Vec2{-4.0f, 12.0f}, -1, 0);
+    security.addWall(Vec2{-4.0f, 12.0f},  Vec2{-8.0f, 12.0f},  8, 1); // North -> Med-Bay loop
+    security.addWall(Vec2{-8.0f, 12.0f},  Vec2{-12.0f, 12.0f},-1, 0);
+    security.addWall(Vec2{-12.0f, 12.0f}, Vec2{-12.0f, 8.0f}, -1, 3);
+    security.addWall(Vec2{-12.0f, 8.0f},  Vec2{-12.0f, 4.0f}, 10, 1); // West -> Server Vault
+    security.addWall(Vec2{-12.0f, 4.0f},  Vec2{-12.0f, 1.0f}, -1, 3);
     world.addSector(security);
 
-    // Sector 4: Storage Warehouse (16x16m)
-    Sector storage(-0.3f, 3.8f, Framebuffer::rgba(40, 36, 32), Framebuffer::rgba(24, 22, 20), 0.80f);
-    storage.addWall(Vec2{24.0f, 15.0f}, Vec2{24.0f, 9.0f},   0, 1);
-    storage.addWall(Vec2{24.0f, 9.0f},  Vec2{24.0f, 4.0f},  -1, 2);
-    storage.addWall(Vec2{24.0f, 4.0f},  Vec2{40.0f, 4.0f},  -1, 2);
-    storage.addWall(Vec2{40.0f, 4.0f},  Vec2{40.0f, 9.0f},  -1, 2);
-    storage.addWall(Vec2{40.0f, 9.0f},  Vec2{40.0f, 15.0f},  8, 1);
-    storage.addWall(Vec2{40.0f, 15.0f}, Vec2{40.0f, 20.0f}, -1, 2);
-    storage.addWall(Vec2{40.0f, 20.0f}, Vec2{24.0f, 20.0f}, -1, 2);
-    storage.addWall(Vec2{24.0f, 20.0f}, Vec2{24.0f, 15.0f}, -1, 2);
-    world.addSector(storage);
+    // 4: Purge Control Sanctum (X: 1..13, Y: 47..56) — raised +0.5m platform
+    Sector sanctum(0.5f, 3.8f, Framebuffer::rgba(48, 62, 68), Framebuffer::rgba(22, 32, 36),
+                   0.68f, 0.96f, 1.04f, 5, 3);
+    sanctum.addWall(Vec2{4.0f, 47.0f},  Vec2{10.0f, 47.0f},  2, 1);
+    sanctum.addWall(Vec2{10.0f, 47.0f}, Vec2{13.0f, 47.0f}, -1, 3);
+    sanctum.addWall(Vec2{13.0f, 47.0f}, Vec2{13.0f, 56.0f}, -1, 3);
+    sanctum.addWall(Vec2{13.0f, 56.0f}, Vec2{1.0f, 56.0f},  -1, 3);
+    sanctum.addWall(Vec2{1.0f, 56.0f},  Vec2{1.0f, 47.0f},  -1, 3);
+    sanctum.addWall(Vec2{1.0f, 47.0f},  Vec2{4.0f, 47.0f},  -1, 3);
+    world.addSector(sanctum);
 
-    // Sector 5: Security Doorway
-    Sector secDoor(0.0f, 0.0f, Framebuffer::rgba(30, 30, 35), Framebuffer::rgba(20, 20, 25), 0.85f);
-    secDoor.addWall(Vec2{0.0f, 9.0f},   Vec2{0.0f, 15.0f},   0, 1);
-    secDoor.addWall(Vec2{0.0f, 15.0f},  Vec2{-1.0f, 15.0f}, -1, 0);
-    secDoor.addWall(Vec2{-1.0f, 15.0f}, Vec2{-1.0f, 9.0f},  3, 1);
-    secDoor.addWall(Vec2{-1.0f, 9.0f},  Vec2{0.0f, 9.0f},   -1, 0);
+    // 5: Security Doorway (X: -1..0, Y: 4..8)
+    Sector secDoor(0.0f, 0.0f, Framebuffer::rgba(45, 45, 50), Framebuffer::rgba(25, 25, 30),
+                   0.85f, 0.85f, 0.90f, 4, 2);
+    secDoor.addWall(Vec2{0.0f, 4.0f},  Vec2{0.0f, 8.0f},   0, 1);
+    secDoor.addWall(Vec2{0.0f, 8.0f},  Vec2{-1.0f, 8.0f}, -1, 0);
+    secDoor.addWall(Vec2{-1.0f, 8.0f}, Vec2{-1.0f, 4.0f},  3, 1);
+    secDoor.addWall(Vec2{-1.0f, 4.0f}, Vec2{0.0f, 4.0f},  -1, 0);
     world.addSector(secDoor);
 
-    // Sector 6: Reactor Airlock
-    Sector reactDoor(0.4f, 0.4f, Framebuffer::rgba(35, 28, 28), Framebuffer::rgba(25, 20, 20), 0.78f);
-    reactDoor.addWall(Vec2{10.0f, 45.0f}, Vec2{14.0f, 45.0f},  1, 1);
-    reactDoor.addWall(Vec2{14.0f, 45.0f}, Vec2{14.0f, 46.0f}, -1, 0);
-    reactDoor.addWall(Vec2{14.0f, 46.0f}, Vec2{10.0f, 46.0f},  2, 1);
-    reactDoor.addWall(Vec2{10.0f, 46.0f}, Vec2{10.0f, 45.0f}, -1, 0);
+    // 6: Reactor Airlock (X: 5..9, Y: 28..29) — locked, requires Blue Keycard
+    Sector reactDoor(0.2f, 0.2f, Framebuffer::rgba(50, 35, 35), Framebuffer::rgba(30, 20, 20),
+                     0.85f, 0.65f, 0.65f, 5, 2);
+    reactDoor.addWall(Vec2{5.0f, 28.0f}, Vec2{9.0f, 28.0f},  1, 1);
+    reactDoor.addWall(Vec2{9.0f, 28.0f}, Vec2{9.0f, 29.0f}, -1, 0);
+    reactDoor.addWall(Vec2{9.0f, 29.0f}, Vec2{5.0f, 29.0f},  2, 1);
+    reactDoor.addWall(Vec2{5.0f, 29.0f}, Vec2{5.0f, 28.0f}, -1, 0);
     world.addSector(reactDoor);
 
-    // Sector 7: Bio-Containment Wing (South, 20x18m)
-    Sector bio(-0.2f, 3.4f, Framebuffer::rgba(24, 34, 28), Framebuffer::rgba(14, 20, 16), 0.65f);
-    bio.addWall(Vec2{2.0f, -18.0f},  Vec2{22.0f, -18.0f}, -1, 3);
-    bio.addWall(Vec2{22.0f, -18.0f}, Vec2{22.0f, 0.0f},   -1, 2);
-    bio.addWall(Vec2{22.0f, 0.0f},   Vec2{15.0f, 0.0f},   -1, 0);
-    bio.addWall(Vec2{15.0f, 0.0f},   Vec2{9.0f, 0.0f},     0, 1);
-    bio.addWall(Vec2{9.0f, 0.0f},    Vec2{2.0f, 0.0f},    -1, 0);
-    bio.addWall(Vec2{2.0f, 0.0f},    Vec2{2.0f, -18.0f},  -1, 2);
+    // 7: Lower Bio-Vats (X: 14..28, Y: -2..12) — toxic green glow
+    Sector bio( -0.4f, 3.5f, Framebuffer::rgba(42, 58, 44), Framebuffer::rgba(18, 28, 20),
+                0.55f, 0.95f, 0.60f, 4, 2);
+    bio.addWall(Vec2{14.0f, -2.0f}, Vec2{28.0f, -2.0f}, -1, 2);
+    bio.addWall(Vec2{28.0f, -2.0f}, Vec2{28.0f, 12.0f}, -1, 3);
+    bio.addWall(Vec2{28.0f, 12.0f}, Vec2{22.0f, 12.0f}, -1, 2);
+    bio.addWall(Vec2{22.0f, 12.0f}, Vec2{18.0f, 12.0f}, 11, 1); // North -> East Armory
+    bio.addWall(Vec2{18.0f, 12.0f}, Vec2{14.0f, 12.0f}, -1, 2);
+    bio.addWall(Vec2{14.0f, 12.0f}, Vec2{14.0f, 8.0f},  -1, 0);
+    bio.addWall(Vec2{14.0f, 8.0f},  Vec2{14.0f, 4.0f},   0, 1);
+    bio.addWall(Vec2{14.0f, 4.0f},  Vec2{14.0f, -2.0f}, -1, 0);
     world.addSector(bio);
 
-    // Sector 8: Loading Bay / Armory (East, 12x16m)
-    Sector bay(-0.3f, 4.2f, Framebuffer::rgba(36, 34, 30), Framebuffer::rgba(20, 18, 16), 0.72f);
-    bay.addWall(Vec2{40.0f, 15.0f}, Vec2{40.0f, 9.0f},   4, 1);
-    bay.addWall(Vec2{40.0f, 9.0f},  Vec2{40.0f, 4.0f},  -1, 2);
-    bay.addWall(Vec2{40.0f, 4.0f},  Vec2{52.0f, 4.0f},  -1, 0);
-    bay.addWall(Vec2{52.0f, 4.0f},  Vec2{52.0f, 20.0f}, -1, 3);
-    bay.addWall(Vec2{52.0f, 20.0f}, Vec2{40.0f, 20.0f}, -1, 0);
-    bay.addWall(Vec2{40.0f, 20.0f}, Vec2{40.0f, 15.0f}, -1, 2);
-    world.addSector(bay);
+    // 8: Med-Bay & West Loop (X: -9..5, Y: 12..23)
+    Sector medbay(0.2f, 3.0f, Framebuffer::rgba(54, 66, 62), Framebuffer::rgba(24, 32, 30),
+                  0.74f, 0.94f, 0.86f, 4, 0);
+    medbay.addWall(Vec2{-9.0f, 12.0f}, Vec2{-8.0f, 12.0f}, -1, 0);
+    medbay.addWall(Vec2{-8.0f, 12.0f}, Vec2{-4.0f, 12.0f},  3, 1); // South -> Security Checkpoint
+    medbay.addWall(Vec2{-4.0f, 12.0f}, Vec2{5.0f, 12.0f},  -1, 0);
+    medbay.addWall(Vec2{5.0f, 12.0f},  Vec2{5.0f, 18.0f},  -1, 2);
+    medbay.addWall(Vec2{5.0f, 18.0f},  Vec2{5.0f, 22.0f},   1, 1); // East -> Junction
+    medbay.addWall(Vec2{5.0f, 22.0f},  Vec2{5.0f, 23.0f},  -1, 2);
+    medbay.addWall(Vec2{5.0f, 23.0f},  Vec2{-9.0f, 23.0f}, -1, 3);
+    medbay.addWall(Vec2{-9.0f, 23.0f}, Vec2{-9.0f, 12.0f}, -1, 0);
+    world.addSector(medbay);
 
-    // Sector 9: Coolant Chamber (North-East off Reactor, 10x16m)
-    Sector coolant(-0.4f, 5.0f, Framebuffer::rgba(20, 30, 38), Framebuffer::rgba(12, 16, 22), 0.62f);
-    coolant.addWall(Vec2{26.0f, 50.0f}, Vec2{36.0f, 50.0f}, -1, 2);
-    coolant.addWall(Vec2{36.0f, 50.0f}, Vec2{36.0f, 66.0f}, -1, 3);
-    coolant.addWall(Vec2{36.0f, 66.0f}, Vec2{26.0f, 66.0f}, -1, 2);
-    coolant.addWall(Vec2{26.0f, 66.0f}, Vec2{26.0f, 62.0f}, -1, 0);
-    coolant.addWall(Vec2{26.0f, 62.0f}, Vec2{26.0f, 54.0f},  2, 1);
-    coolant.addWall(Vec2{26.0f, 54.0f}, Vec2{26.0f, 50.0f}, -1, 0);
-    world.addSector(coolant);
+    // 9: Raised Catwalk (X: 9..15, Y: 14..24) — +0.6m sniper ledge
+    Sector catwalk(0.6f, 3.2f, Framebuffer::rgba(62, 54, 44), Framebuffer::rgba(30, 26, 22),
+                   0.92f, 0.78f, 0.58f, 5, 2);
+    catwalk.addWall(Vec2{9.0f, 14.0f},  Vec2{15.0f, 14.0f}, -1, 2);
+    catwalk.addWall(Vec2{15.0f, 14.0f}, Vec2{15.0f, 16.0f}, -1, 2);
+    catwalk.addWall(Vec2{15.0f, 16.0f}, Vec2{15.0f, 20.0f}, 11, 1); // East -> Armory
+    catwalk.addWall(Vec2{15.0f, 20.0f}, Vec2{15.0f, 24.0f}, -1, 2);
+    catwalk.addWall(Vec2{15.0f, 24.0f}, Vec2{9.0f, 24.0f},  -1, 2);
+    catwalk.addWall(Vec2{9.0f, 24.0f},  Vec2{9.0f, 22.0f},  -1, 2);
+    catwalk.addWall(Vec2{9.0f, 22.0f},  Vec2{9.0f, 18.0f},   1, 1); // West -> Junction
+    catwalk.addWall(Vec2{9.0f, 18.0f},  Vec2{9.0f, 14.0f},  -1, 2);
+    world.addSector(catwalk);
 
-    // Sector 10: Server Vault (Far West off Security, 10x12m)
-    Sector vault(0.2f, 2.9f, Framebuffer::rgba(24, 28, 36), Framebuffer::rgba(14, 16, 22), 0.68f);
-    vault.addWall(Vec2{-24.0f, 6.0f},  Vec2{-14.0f, 6.0f},  -1, 3);
-    vault.addWall(Vec2{-14.0f, 6.0f},  Vec2{-14.0f, 9.0f},  -1, 3);
-    vault.addWall(Vec2{-14.0f, 9.0f},  Vec2{-14.0f, 15.0f},  3, 1);
-    vault.addWall(Vec2{-14.0f, 15.0f}, Vec2{-14.0f, 18.0f}, -1, 3);
-    vault.addWall(Vec2{-14.0f, 18.0f}, Vec2{-24.0f, 18.0f}, -1, 3);
-    vault.addWall(Vec2{-24.0f, 18.0f}, Vec2{-24.0f, 6.0f},  -1, 3);
+    // 10: Server Vault (X: -21..-12, Y: 2..11) — cold blue server glow
+    Sector vault(0.3f, 2.9f, Framebuffer::rgba(40, 48, 66), Framebuffer::rgba(18, 22, 32),
+                 0.58f, 0.78f, 1.05f, 5, 3);
+    vault.addWall(Vec2{-21.0f, 2.0f},  Vec2{-12.0f, 2.0f},  -1, 3);
+    vault.addWall(Vec2{-12.0f, 2.0f},  Vec2{-12.0f, 4.0f},  -1, 3);
+    vault.addWall(Vec2{-12.0f, 4.0f},  Vec2{-12.0f, 8.0f},   3, 1);
+    vault.addWall(Vec2{-12.0f, 8.0f},  Vec2{-12.0f, 11.0f}, -1, 3);
+    vault.addWall(Vec2{-12.0f, 11.0f}, Vec2{-21.0f, 11.0f}, -1, 3);
+    vault.addWall(Vec2{-21.0f, 11.0f}, Vec2{-21.0f, 2.0f},  -1, 3);
     world.addSector(vault);
 
-    doors.emplace_back(5, Vec2{-0.5f, 12.0f}, 0.0f, 2.8f, 1.8f, false, "SECURITY DOOR");
-    doors.emplace_back(6, Vec2{12.0f, 45.5f}, 0.4f, 2.8f, 1.6f, true,  "REACTOR AIRLOCK");
+    // 11: East Armory & Loading Bay (X: 15..27, Y: 12..24) — warm amber warehouse
+    Sector armory(-0.1f, 3.6f, Framebuffer::rgba(64, 54, 42), Framebuffer::rgba(30, 26, 20),
+                  0.96f, 0.80f, 0.56f, 4, 2);
+    armory.addWall(Vec2{15.0f, 12.0f}, Vec2{18.0f, 12.0f}, -1, 2);
+    armory.addWall(Vec2{18.0f, 12.0f}, Vec2{22.0f, 12.0f},  7, 1); // South -> Bio-Vats
+    armory.addWall(Vec2{22.0f, 12.0f}, Vec2{27.0f, 12.0f}, -1, 2);
+    armory.addWall(Vec2{27.0f, 12.0f}, Vec2{27.0f, 24.0f}, -1, 3);
+    armory.addWall(Vec2{27.0f, 24.0f}, Vec2{15.0f, 24.0f}, -1, 0);
+    armory.addWall(Vec2{15.0f, 24.0f}, Vec2{15.0f, 20.0f}, -1, 2);
+    armory.addWall(Vec2{15.0f, 20.0f}, Vec2{15.0f, 16.0f},  9, 1); // West -> Catwalk
+    armory.addWall(Vec2{15.0f, 16.0f}, Vec2{15.0f, 12.0f}, -1, 2);
+    world.addSector(armory);
 
-    // Pickups & Combat Shotgun in Loading Bay
-    entities.push_back({EntityType::Keycard, Vec2{-21.0f, 12.0f},  0.6f, 0.7f, 0.7f, 0, true});
-    entities.push_back({EntityType::AmmoBox, Vec2{-5.0f,  6.5f},   0.0f, 0.8f, 0.7f, 2, true});
-    entities.push_back({EntityType::Medkit,  Vec2{19.0f, -15.0f}, -0.2f, 0.8f, 0.7f, 1, true});
-    entities.push_back({EntityType::AmmoBox, Vec2{5.0f,  -15.0f}, -0.2f, 0.8f, 0.7f, 2, true});
-    entities.push_back({EntityType::Medkit,  Vec2{36.0f,  7.0f},  -0.3f, 0.8f, 0.7f, 1, true});
-    entities.push_back({EntityType::AmmoBox, Vec2{43.0f,  6.0f},  -0.3f, 0.8f, 0.7f, 2, true});
-    entities.push_back({EntityType::Shotgun, Vec2{49.0f,  15.0f}, -0.1f, 1.1f, 0.6f, 7, true});
-    entities.push_back({EntityType::Medkit,  Vec2{33.0f,  63.0f}, -0.4f, 0.8f, 0.7f, 1, true});
-    entities.push_back({EntityType::AmmoBox, Vec2{33.0f,  53.0f}, -0.4f, 0.8f, 0.7f, 2, true});
-    entities.push_back({EntityType::Medkit,  Vec2{4.0f,   62.0f},  0.0f, 0.8f, 0.7f, 1, true});
+    // 12: West Coolant Bay (X: -15..-6, Y: 32..44)
+    Sector coolantW(-0.4f, 4.0f, Framebuffer::rgba(36, 56, 64), Framebuffer::rgba(16, 26, 30),
+                    0.50f, 0.88f, 0.96f, 5, 2);
+    coolantW.addWall(Vec2{-15.0f, 32.0f}, Vec2{-6.0f, 32.0f}, -1, 2);
+    coolantW.addWall(Vec2{-6.0f, 32.0f},  Vec2{-6.0f, 35.0f}, -1, 0);
+    coolantW.addWall(Vec2{-6.0f, 35.0f},  Vec2{-6.0f, 41.0f},  2, 1);
+    coolantW.addWall(Vec2{-6.0f, 41.0f},  Vec2{-6.0f, 44.0f}, -1, 0);
+    coolantW.addWall(Vec2{-6.0f, 44.0f},  Vec2{-15.0f, 44.0f},-1, 3);
+    coolantW.addWall(Vec2{-15.0f, 44.0f}, Vec2{-15.0f, 32.0f},-1, 2);
+    world.addSector(coolantW);
 
-    // 11 Hostiles (7 Stalkers + 4 Plasma Spitters)
-    entities.push_back({EntityType::Enemy,   Vec2{8.0f,  -10.0f}, -0.2f, 1.1f, 1.6f, 3, true, 105});
-    entities.push_back({EntityType::Spitter, Vec2{16.0f, -13.0f}, -0.2f, 1.2f, 1.8f, 5, true, 140});
-    entities.push_back({EntityType::Enemy,   Vec2{-10.0f, 16.0f},  0.0f, 1.1f, 1.6f, 3, true, 105});
-    entities.push_back({EntityType::Spitter, Vec2{-21.0f, 15.0f},  0.2f, 1.2f, 1.8f, 5, true, 140});
-    entities.push_back({EntityType::Enemy,   Vec2{33.0f,  14.0f}, -0.3f, 1.1f, 1.6f, 3, true, 105});
-    entities.push_back({EntityType::Enemy,   Vec2{47.0f,  9.0f},  -0.3f, 1.1f, 1.6f, 3, true, 105});
-    entities.push_back({EntityType::Spitter, Vec2{48.0f,  16.0f}, -0.3f, 1.2f, 1.8f, 5, true, 140});
-    entities.push_back({EntityType::Enemy,   Vec2{12.0f,  38.0f},  0.4f, 1.1f, 1.6f, 3, true, 105});
-    entities.push_back({EntityType::Enemy,   Vec2{8.0f,   56.0f},  0.0f, 1.2f, 1.7f, 3, true, 120});
-    entities.push_back({EntityType::Spitter, Vec2{16.0f,  60.0f},  0.0f, 1.3f, 1.9f, 5, true, 170});
-    entities.push_back({EntityType::Spitter, Vec2{31.0f,  58.0f}, -0.4f, 1.2f, 1.8f, 5, true, 150});
+    // 13: East Turbine Room (X: 20..29, Y: 32..44)
+    Sector turbineE(-0.4f, 4.0f, Framebuffer::rgba(62, 46, 40), Framebuffer::rgba(28, 20, 18),
+                    0.96f, 0.65f, 0.50f, 5, 2);
+    turbineE.addWall(Vec2{20.0f, 32.0f}, Vec2{29.0f, 32.0f}, -1, 2);
+    turbineE.addWall(Vec2{29.0f, 32.0f}, Vec2{29.0f, 44.0f}, -1, 3);
+    turbineE.addWall(Vec2{29.0f, 44.0f}, Vec2{20.0f, 44.0f}, -1, 2);
+    turbineE.addWall(Vec2{20.0f, 44.0f}, Vec2{20.0f, 41.0f}, -1, 0);
+    turbineE.addWall(Vec2{20.0f, 41.0f}, Vec2{20.0f, 35.0f},  2, 1);
+    turbineE.addWall(Vec2{20.0f, 35.0f}, Vec2{20.0f, 32.0f}, -1, 0);
+    world.addSector(turbineE);
 
-    // Reactor Purge Console
-    entities.push_back({EntityType::Console, Vec2{12.0f, 66.0f}, 0.0f, 1.6f, 2.2f, 4, true});
+    doors.emplace_back(5, Vec2{-0.5f, 6.0f},  0.0f, 2.8f, 2.2f, false, "SECURITY DOOR");
+    doors.emplace_back(6, Vec2{7.0f, 28.5f},  0.2f, 2.8f, 1.8f, true,  "REACTOR AIRLOCK");
 
-    player = Player(Vec2{12.0f, 12.0f}, 1.57f, 1.6f, 0);
-    player.moveSpeed = 6.0f;
+    // Solid Cover Crates (tex = 9)
+    entities.push_back({EntityType::Crate, Vec2{4.0f,  7.5f},   0.0f, 1.1f, 1.2f, 9, true});
+    entities.push_back({EntityType::Crate, Vec2{10.0f, 7.5f},   0.0f, 1.1f, 1.2f, 9, true});
+    entities.push_back({EntityType::Crate, Vec2{19.0f, 4.0f},  -0.4f, 1.2f, 1.3f, 9, true});
+    entities.push_back({EntityType::Crate, Vec2{23.0f, 7.0f},  -0.4f, 1.2f, 1.3f, 9, true});
+    entities.push_back({EntityType::Crate, Vec2{21.0f, 18.0f}, -0.1f, 1.2f, 1.4f, 9, true});
+    entities.push_back({EntityType::Crate, Vec2{1.0f,  36.0f},  0.0f, 1.4f, 1.6f, 9, true});
+    entities.push_back({EntityType::Crate, Vec2{13.0f, 36.0f},  0.0f, 1.4f, 1.6f, 9, true});
+    entities.push_back({EntityType::Crate, Vec2{7.0f,  40.0f},  0.0f, 1.5f, 1.7f, 9, true});
+    entities.push_back({EntityType::Crate, Vec2{-3.0f, 17.5f},  0.2f, 1.1f, 1.2f, 9, true});
 
+    // Pickups & Weapons
+    entities.push_back({EntityType::Keycard,    Vec2{-19.0f, 6.5f},   0.7f, 0.7f, 0.7f, 0,  true});
+    entities.push_back({EntityType::MachineGun, Vec2{-17.0f, 9.0f},   0.5f, 1.1f, 0.6f, 10, true});
+    entities.push_back({EntityType::Shotgun,    Vec2{24.5f,  21.5f},  0.1f, 1.1f, 0.6f, 7,  true});
+
+    entities.push_back({EntityType::AmmoBox, Vec2{-4.0f,  3.0f},  0.0f, 0.8f, 0.7f, 2, true});
+    entities.push_back({EntityType::Medkit,  Vec2{-7.0f, 20.5f},  0.2f, 0.8f, 0.7f, 1, true});
+    entities.push_back({EntityType::AmmoBox, Vec2{25.5f,  0.5f}, -0.4f, 0.8f, 0.7f, 2, true});
+    entities.push_back({EntityType::Medkit,  Vec2{25.5f,  9.5f}, -0.4f, 0.8f, 0.7f, 1, true});
+    entities.push_back({EntityType::AmmoBox, Vec2{24.5f, 14.5f}, -0.1f, 0.8f, 0.7f, 2, true});
+    entities.push_back({EntityType::AmmoBox, Vec2{12.0f, 16.0f},  0.6f, 0.8f, 0.7f, 2, true});
+    entities.push_back({EntityType::Medkit,  Vec2{-12.5f, 38.0f},-0.4f, 0.8f, 0.7f, 1, true});
+    entities.push_back({EntityType::AmmoBox, Vec2{26.5f, 38.0f}, -0.4f, 0.8f, 0.7f, 2, true});
+    entities.push_back({EntityType::Medkit,  Vec2{2.5f,  53.5f},  0.5f, 0.8f, 0.7f, 1, true});
+    entities.push_back({EntityType::AmmoBox, Vec2{11.5f, 53.5f},  0.5f, 0.8f, 0.7f, 2, true});
+
+    // 22 Aggressive Hostiles (14 Stalkers + 8 Plasma Spitters)
+    entities.push_back({EntityType::Enemy,   Vec2{7.0f,  19.0f},  0.2f, 1.1f, 1.6f, 3, true, 105});
+    entities.push_back({EntityType::Spitter, Vec2{12.5f, 21.5f},  0.6f, 1.2f, 1.8f, 5, true, 140}); // Raised sniper!
+    entities.push_back({EntityType::Enemy,   Vec2{18.0f,  2.0f}, -0.4f, 1.1f, 1.6f, 3, true, 105});
+    entities.push_back({EntityType::Enemy,   Vec2{24.0f,  2.0f}, -0.4f, 1.1f, 1.6f, 3, true, 105});
+    entities.push_back({EntityType::Spitter, Vec2{25.5f,  7.0f}, -0.4f, 1.2f, 1.8f, 5, true, 145});
+    entities.push_back({EntityType::Enemy,   Vec2{19.0f, 16.0f}, -0.1f, 1.1f, 1.6f, 3, true, 110});
+    entities.push_back({EntityType::Enemy,   Vec2{24.0f, 16.0f}, -0.1f, 1.1f, 1.6f, 3, true, 110});
+    entities.push_back({EntityType::Spitter, Vec2{23.0f, 21.0f}, -0.1f, 1.2f, 1.8f, 5, true, 150});
+    entities.push_back({EntityType::Enemy,   Vec2{1.0f,  16.0f},  0.2f, 1.1f, 1.6f, 3, true, 105});
+    entities.push_back({EntityType::Spitter, Vec2{-6.5f, 19.0f},  0.2f, 1.2f, 1.8f, 5, true, 140});
+    entities.push_back({EntityType::Enemy,   Vec2{-7.0f,  4.0f},  0.0f, 1.1f, 1.6f, 3, true, 110});
+    entities.push_back({EntityType::Enemy,   Vec2{-9.5f,  9.0f},  0.0f, 1.1f, 1.6f, 3, true, 110});
+    entities.push_back({EntityType::Enemy,   Vec2{-16.0f, 4.0f},  0.3f, 1.1f, 1.6f, 3, true, 120});
+    entities.push_back({EntityType::Spitter, Vec2{-19.0f, 9.0f},  0.3f, 1.2f, 1.8f, 5, true, 150});
+    entities.push_back({EntityType::Enemy,   Vec2{1.0f,  33.0f},  0.0f, 1.2f, 1.7f, 3, true, 120});
+    entities.push_back({EntityType::Enemy,   Vec2{13.0f, 33.0f},  0.0f, 1.2f, 1.7f, 3, true, 120});
+    entities.push_back({EntityType::Spitter, Vec2{7.0f,  43.0f},  0.0f, 1.3f, 1.9f, 5, true, 165});
+    entities.push_back({EntityType::Enemy,   Vec2{-11.0f, 36.0f},-0.4f, 1.1f, 1.6f, 3, true, 115});
+    entities.push_back({EntityType::Spitter, Vec2{-12.0f, 41.0f},-0.4f, 1.2f, 1.8f, 5, true, 150});
+    entities.push_back({EntityType::Enemy,   Vec2{24.0f, 36.0f}, -0.4f, 1.1f, 1.6f, 3, true, 115});
+    entities.push_back({EntityType::Enemy,   Vec2{4.0f,  52.0f},  0.5f, 1.2f, 1.7f, 3, true, 130});
+    entities.push_back({EntityType::Spitter, Vec2{10.0f, 52.0f},  0.5f, 1.3f, 1.9f, 5, true, 180});
+
+    totalEnemies = 22;
+
+    // Final Reactor Purge Console in Sanctum
+    entities.push_back({EntityType::Console, Vec2{7.0f, 54.0f}, 0.5f, 1.6f, 2.2f, 4, true});
+
+    player = Player(Vec2{7.0f, 4.0f}, 1.57f, 1.6f, 0);
     promptText.clear();
-    statusMessage = "CONTAINMENT BREACH — REACH REACTOR PURGE CONSOLE";
-    statusMessageTimer = 3.5f;
+    statusMessage = "CONTAINMENT BREACH — LOCATE BLUE KEYCARD IN SERVER VAULT";
+    statusMessageTimer = 4.0f;
     damageFlashTimer = 0.0f;
     hitMarkerTimer = 0.0f;
     elapsedTime = 0.0f;
+    prevWalkSin = 0.0f;
     kills = 0;
 }
 
@@ -205,45 +290,83 @@ std::vector<bool> Application::getBlockedSectors() const
 
 void Application::resolveCollisions(Vec2& pos, int sectorId, float radius, const std::vector<bool>& blocked)
 {
-    if (sectorId < 0 || sectorId >= static_cast<int>(world.sectors.size()))
-        return;
-
-    const Sector& sec = world.sectors[sectorId];
-    for (const auto& w : sec.walls)
+    if (sectorId >= 0 && sectorId < static_cast<int>(world.sectors.size()))
     {
-        bool isBlockedPortal = (w.portalSector >= 0 && w.portalSector < static_cast<int>(blocked.size()) && blocked[w.portalSector]);
-        if (w.portalSector >= 0 && !isBlockedPortal)
-            continue;
-
-        float abx = w.p1.x - w.p0.x;
-        float aby = w.p1.y - w.p0.y;
-        float apx = pos.x - w.p0.x;
-        float apy = pos.y - w.p0.y;
-
-        float abLenSq = abx * abx + aby * aby;
-        if (abLenSq < 0.0001f) continue;
-
-        float t = std::clamp((apx * abx + apy * aby) / abLenSq, 0.0f, 1.0f);
-        float closestX = w.p0.x + t * abx;
-        float closestY = w.p0.y + t * aby;
-
-        float dx = pos.x - closestX;
-        float dy = pos.y - closestY;
-        float dist = std::sqrt(dx * dx + dy * dy);
-
-        if (dist < radius && dist > 0.0001f)
+        const Sector& sec = world.sectors[sectorId];
+        for (const auto& w : sec.walls)
         {
-            float overlap = radius - dist;
+            bool isBlockedPortal = (w.portalSector >= 0 && w.portalSector < static_cast<int>(blocked.size()) && blocked[w.portalSector]);
+            if (w.portalSector >= 0 && !isBlockedPortal)
+                continue;
+
+            float abx = w.p1.x - w.p0.x;
+            float aby = w.p1.y - w.p0.y;
+            float apx = pos.x - w.p0.x;
+            float apy = pos.y - w.p0.y;
+
+            float abLenSq = abx * abx + aby * aby;
+            if (abLenSq < 0.0001f) continue;
+
+            float t = std::clamp((apx * abx + apy * aby) / abLenSq, 0.0f, 1.0f);
+            float closestX = w.p0.x + t * abx;
+            float closestY = w.p0.y + t * aby;
+
+            float dx = pos.x - closestX;
+            float dy = pos.y - closestY;
+            float dist = std::sqrt(dx * dx + dy * dy);
+
+            if (dist < radius && dist > 0.0001f)
+            {
+                float overlap = radius - dist;
+                pos.x += (dx / dist) * overlap;
+                pos.y += (dy / dist) * overlap;
+            }
+        }
+    }
+
+    // Solid cover crates collision
+    float crateR = 0.55f;
+    for (const auto& e : entities)
+    {
+        if (!e.active || e.type != EntityType::Crate) continue;
+        float dx = pos.x - e.position.x;
+        float dy = pos.y - e.position.y;
+        float dist = std::sqrt(dx * dx + dy * dy);
+        float minDist = radius + crateR;
+        if (dist < minDist && dist > 0.0001f)
+        {
+            float overlap = minDist - dist;
             pos.x += (dx / dist) * overlap;
             pos.y += (dy / dist) * overlap;
         }
     }
 }
 
-void Application::fireRay(float rayAngle, int damage, const std::vector<bool>& blocked)
+float Application::castRayWithCrates(const Vec2& origin, const Vec2& dir, float maxDist, const std::vector<bool>& blocked) const
+{
+    float best = world.castRay(origin, dir, maxDist, blocked);
+    const float crateR = 0.52f;
+    for (const auto& e : entities)
+    {
+        if (!e.active || e.type != EntityType::Crate) continue;
+        Vec2 oc = e.position - origin;
+        float proj = oc.x * dir.x + oc.y * dir.y;
+        if (proj <= 0.0f || proj >= best) continue;
+        float perpSq = (oc.x * oc.x + oc.y * oc.y) - proj * proj;
+        if (perpSq < crateR * crateR)
+        {
+            float tHit = proj - std::sqrt(crateR * crateR - perpSq);
+            if (tHit > 0.05f && tHit < best)
+                best = tHit;
+        }
+    }
+    return best;
+}
+
+void Application::fireRay(float rayAngle, int damage, float maxDist, float knockback, const std::vector<bool>& blocked)
 {
     Vec2 dir{std::cos(rayAngle), std::sin(rayAngle)};
-    float wallDist = world.castRay(player.position, dir, 65.0f, blocked);
+    float wallDist = castRayWithCrates(player.position, dir, maxDist, blocked);
 
     int bestEnemy = -1;
     float bestDist = wallDist;
@@ -259,7 +382,7 @@ void Application::fireRay(float rayAngle, int damage, const std::vector<bool>& b
         float forwardDist = dx * dir.x + dy * dir.y;
         float perpDist = std::abs(-dx * dir.y + dy * dir.x);
 
-        if (forwardDist > 0.2f && forwardDist < bestDist && perpDist <= e.width * 0.55f)
+        if (forwardDist > 0.2f && forwardDist < bestDist && perpDist <= e.width * 0.58f)
         {
             bestDist = forwardDist;
             bestEnemy = static_cast<int>(i);
@@ -271,6 +394,11 @@ void Application::fireRay(float rayAngle, int damage, const std::vector<bool>& b
         Entity& target = entities[bestEnemy];
         target.hp -= damage;
         target.hitFlashTimer = 0.12f;
+        target.alerted = true;
+        target.position += dir * knockback;
+        int eSec = world.findSector(target.position);
+        if (eSec != -1) resolveCollisions(target.position, eSec, 0.5f, blocked);
+
         hitMarkerTimer = 0.14f;
         sfx.play(sfx.enemyHit);
         if (target.hp <= 0)
@@ -278,10 +406,10 @@ void Application::fireRay(float rayAngle, int damage, const std::vector<bool>& b
             target.active = false;
             kills++;
             statusMessage = (target.type == EntityType::Spitter) ? "ALPHA SPITTER ELIMINATED" : "ANOMALY NEUTRALIZED";
-            statusMessageTimer = 1.6f;
+            statusMessageTimer = 1.4f;
         }
     }
-    else if (wallDist < 64.0f)
+    else if (wallDist < maxDist - 0.1f)
     {
         float sparkDist = std::max(0.25f, wallDist - 0.15f);
         Entity spark;
@@ -300,13 +428,22 @@ void Application::handleShooting(const std::vector<bool>& blocked)
 {
     if (player.weaponIndex == 0)
     {
-        fireRay(player.angle, 35, blocked);
+        fireRay(player.angle, 55, 2.7f, 0.85f, blocked);
+    }
+    else if (player.weaponIndex == 1)
+    {
+        fireRay(player.angle, 38, 65.0f, 0.35f, blocked);
+    }
+    else if (player.weaponIndex == 2)
+    {
+        const float spread[] = {-0.10f, -0.06f, -0.02f, 0.02f, 0.06f, 0.10f};
+        for (float off : spread)
+            fireRay(player.angle + off, 26, 45.0f, 0.30f, blocked);
     }
     else
     {
-        const float spread[] = {-0.08f, -0.04f, 0.0f, 0.04f, 0.08f};
-        for (float off : spread)
-            fireRay(player.angle + off, 28, blocked);
+        float jitter = (std::sin(elapsedTime * 73.0f) * 0.025f);
+        fireRay(player.angle + jitter, 24, 65.0f, 0.20f, blocked);
     }
 }
 
@@ -335,7 +472,7 @@ void Application::updateEntities(float dt, const std::vector<bool>& blocked)
             if (stepLen > 0.0001f)
             {
                 Vec2 dir = step * (1.0f / stepLen);
-                if (world.castRay(e.position, dir, stepLen + 0.15f, blocked) <= stepLen + 0.15f)
+                if (castRayWithCrates(e.position, dir, stepLen + 0.15f, blocked) <= stepLen + 0.15f)
                 {
                     e.active = false;
                     continue;
@@ -345,7 +482,7 @@ void Application::updateEntities(float dt, const std::vector<bool>& blocked)
             if ((player.position - e.position).length() < 0.65f)
             {
                 e.active = false;
-                player.hp = std::max(0, player.hp - 16);
+                player.hp = std::max(0, player.hp - 18);
                 damageFlashTimer = 0.25f;
                 sfx.play(sfx.hurt);
                 if (player.hp <= 0) state = GameState::Dead;
@@ -374,9 +511,9 @@ void Application::updateEntities(float dt, const std::vector<bool>& blocked)
         else if (e.type == EntityType::AmmoBox && dist < 1.15f)
         {
             e.active = false;
-            player.reserveAmmo += 12;
+            player.bullets += 16;
             player.shells += 4;
-            statusMessage = "AMMO +12  |  SHELLS +4";
+            statusMessage = "BULLETS +16  |  SHELLS +4";
             statusMessageTimer = 2.0f;
             sfx.play(sfx.pickup);
         }
@@ -385,8 +522,18 @@ void Application::updateEntities(float dt, const std::vector<bool>& blocked)
             e.active = false;
             player.hasShotgun = true;
             player.shells += 8;
-            player.weaponIndex = 1;
-            statusMessage = "COMBAT SHOTGUN ACQUIRED [PRESS 1/2 TO SWITCH]";
+            player.weaponIndex = 2;
+            statusMessage = "SUPER SHOTGUN ACQUIRED [KEY 3]";
+            statusMessageTimer = 3.5f;
+            sfx.play(sfx.pickup);
+        }
+        else if (e.type == EntityType::MachineGun && dist < 1.25f)
+        {
+            e.active = false;
+            player.hasMachineGun = true;
+            player.bullets += 30;
+            player.weaponIndex = 3;
+            statusMessage = "PULSE MACHINE GUN ACQUIRED [KEY 4]";
             statusMessageTimer = 3.5f;
             sfx.play(sfx.pickup);
         }
@@ -406,13 +553,20 @@ void Application::updateEntities(float dt, const std::vector<bool>& blocked)
             if (dist < 26.0f && dist > 0.01f)
             {
                 toPlayer = (player.position - e.position) * (1.0f / dist);
-                hasLOS = (world.castRay(e.position, toPlayer, dist, blocked) >= dist - 0.35f);
+                hasLOS = (castRayWithCrates(e.position, toPlayer, dist, blocked) >= dist - 0.35f);
             }
 
-            if (hasLOS)
+            if (hasLOS && !e.alerted)
             {
-                float moveSpd = (e.type == EntityType::Enemy) ? 3.8f : 2.3f;
-                float stopDist = (e.type == EntityType::Enemy) ? 1.0f : 5.5f;
+                e.alerted = true;
+                sfx.play(sfx.alert);
+            }
+
+            if (hasLOS || (e.alerted && dist < 16.0f))
+            {
+                if (dist > 0.01f) toPlayer = (player.position - e.position) * (1.0f / dist);
+                float moveSpd = (e.type == EntityType::Enemy) ? 4.4f : 2.5f;
+                float stopDist = (e.type == EntityType::Enemy) ? 0.95f : 5.0f;
                 if (dist > stopDist)
                 {
                     e.position += toPlayer * (moveSpd * dt);
@@ -424,25 +578,25 @@ void Application::updateEntities(float dt, const std::vector<bool>& blocked)
                     }
                 }
 
-                if (e.type == EntityType::Spitter && dist > 2.0f && e.attackCooldown <= 0.0f)
+                if (e.type == EntityType::Spitter && hasLOS && dist > 2.0f && e.attackCooldown <= 0.0f)
                 {
                     Entity bolt;
                     bolt.type = EntityType::Projectile;
                     bolt.position = e.position + toPlayer * 0.6f;
                     bolt.z = e.z + 0.85f;
-                    bolt.width = 0.4f;
-                    bolt.height = 0.4f;
+                    bolt.width = 0.42f;
+                    bolt.height = 0.42f;
                     bolt.textureId = 6;
-                    bolt.velocity = toPlayer * 11.5f;
+                    bolt.velocity = toPlayer * 13.0f;
                     spawned.push_back(bolt);
-                    e.attackCooldown = 1.65f;
+                    e.attackCooldown = 1.45f;
                 }
             }
 
             if (dist < 1.3f && e.attackCooldown <= 0.0f)
             {
-                player.hp = std::max(0, player.hp - 18);
-                e.attackCooldown = 0.65f;
+                player.hp = std::max(0, player.hp - 20);
+                e.attackCooldown = 0.60f;
                 damageFlashTimer = 0.25f;
                 sfx.play(sfx.hurt);
                 if (player.hp <= 0) state = GameState::Dead;
@@ -463,10 +617,12 @@ void Application::updateEntities(float dt, const std::vector<bool>& blocked)
 
 void Application::update(float dt)
 {
+    sfx.updateAmbient();
+
     if (state == GameState::Title)
     {
         elapsedTime += dt;
-        world.sectors[1].lightLevel = 0.72f + 0.12f * std::sin(elapsedTime * 11.0f);
+        world.sectors[1].lightR = 0.78f + 0.22f * std::sin(elapsedTime * 9.0f);
         if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) || IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         {
             DisableCursor();
@@ -498,10 +654,12 @@ void Application::update(float dt)
     if (damageFlashTimer > 0.0f) damageFlashTimer -= dt;
     if (hitMarkerTimer > 0.0f) hitMarkerTimer -= dt;
 
-    float flicker = std::sin(elapsedTime * 13.0f) * std::sin(elapsedTime * 29.0f);
-    world.sectors[1].lightLevel = (flicker > 0.78f) ? 0.42f : 0.78f;
-    world.sectors[7].lightLevel = (std::sin(elapsedTime * 7.0f) > 0.85f) ? 0.45f : 0.66f;
-    world.sectors[2].lightLevel = 0.72f + 0.08f * std::sin(elapsedTime * 2.5f);
+    // Emergency red strobe in Hallway (Sector 1) + eerie toxic flicker in Bio-Vats (Sector 7)
+    float pulse = 0.5f + 0.5f * std::sin(elapsedTime * 5.0f);
+    world.sectors[1].lightR = 0.65f + 0.45f * pulse;
+    world.sectors[1].lightG = 0.35f + 0.15f * pulse;
+    world.sectors[7].lightG = (std::sin(elapsedTime * 9.0f) > 0.85f) ? 0.55f : 0.96f;
+    world.sectors[2].lightB = 0.90f + 0.18f * std::sin(elapsedTime * 2.5f);
 
     std::vector<bool> blocked = getBlockedSectors();
 
@@ -509,33 +667,60 @@ void Application::update(float dt)
     {
         player.update(dt);
 
-        if (IsKeyPressed(KEY_ONE)) player.weaponIndex = 0;
-        if (IsKeyPressed(KEY_TWO) && player.hasShotgun) player.weaponIndex = 1;
-
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && player.shootTimer <= 0.0f)
+        // Footstep sound synced with walk bob cycle
+        if (player.walkTimer > 0.0f)
         {
-            if (player.weaponIndex == 0 && player.ammo > 0)
+            float sNow = std::sin(player.walkTimer);
+            if (prevWalkSin <= 0.0f && sNow > 0.0f)
+                sfx.play(sfx.step);
+            prevWalkSin = sNow;
+        }
+        else
+        {
+            prevWalkSin = 0.0f;
+        }
+
+        if (IsKeyPressed(KEY_ONE)) player.weaponIndex = 0;
+        if (IsKeyPressed(KEY_TWO)) player.weaponIndex = 1;
+        if (IsKeyPressed(KEY_THREE) && player.hasShotgun) player.weaponIndex = 2;
+        if (IsKeyPressed(KEY_FOUR) && player.hasMachineGun) player.weaponIndex = 3;
+
+        bool trigger = (player.weaponIndex == 3)
+                     ? IsMouseButtonDown(MOUSE_BUTTON_LEFT)
+                     : IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+
+        if (trigger && player.shootTimer <= 0.0f)
+        {
+            if (player.weaponIndex == 0)
             {
-                player.ammo--;
-                player.shootTimer = 0.18f;
+                player.shootTimer = 0.30f;
+                sfx.play(sfx.swing);
+                handleShooting(blocked);
+            }
+            else if (player.weaponIndex == 1 && player.bullets > 0)
+            {
+                player.bullets--;
+                player.shootTimer = 0.22f;
+                player.screenShake = 2.0f;
                 sfx.play(sfx.shoot);
                 handleShooting(blocked);
             }
-            else if (player.weaponIndex == 1 && player.shells > 0)
+            else if (player.weaponIndex == 2 && player.shells > 0)
             {
                 player.shells--;
-                player.shootTimer = 0.42f;
+                player.shootTimer = 0.48f;
+                player.screenShake = 5.5f;
                 sfx.play(sfx.shotgun);
                 handleShooting(blocked);
             }
-        }
-
-        if (IsKeyPressed(KEY_R) && player.weaponIndex == 0 && player.ammo < 12 && player.reserveAmmo > 0)
-        {
-            int loaded = std::min(12 - player.ammo, player.reserveAmmo);
-            player.ammo += loaded;
-            player.reserveAmmo -= loaded;
-            sfx.play(sfx.pickup);
+            else if (player.weaponIndex == 3 && player.bullets > 0)
+            {
+                player.bullets--;
+                player.shootTimer = 0.10f;
+                player.screenShake = 1.8f;
+                sfx.play(sfx.mg);
+                handleShooting(blocked);
+            }
         }
     }
 
@@ -546,7 +731,7 @@ void Application::update(float dt)
         world.sectors[d.sectorId].ceilingHeight = d.currentCeil;
 
         float doorDist = (player.position - d.center).length();
-        if (!d.isOpen && !d.isOpening && doorDist < 5.0f)
+        if (!d.isOpen && !d.isOpening && doorDist < 4.8f)
         {
             if (d.requiresKeycard && !player.hasKeycard)
             {
@@ -582,67 +767,118 @@ void Application::update(float dt)
 
 void Application::drawWeaponHUD()
 {
-    float bobX = std::cos(player.walkTimer) * 10.0f;
-    float bobY = std::abs(std::sin(player.walkTimer)) * 8.0f;
-    float maxShoot = (player.weaponIndex == 0) ? 0.18f : 0.42f;
-    float recoilY = (player.shootTimer > 0.0f) ? (player.shootTimer / maxShoot) * -28.0f : 0.0f;
+    float bobX = std::cos(player.walkTimer) * 12.0f;
+    float bobY = std::abs(std::sin(player.walkTimer)) * 10.0f;
 
-    int gx = static_cast<int>(WIN_WIDTH * 0.62f + bobX);
-    int gy = static_cast<int>(WIN_HEIGHT - 160 + bobY + recoilY);
-
-    if (player.weaponIndex == 0)
+    int wIdx = std::clamp(player.weaponIndex, 0, 3);
+    if (textures.hasWeaponTex[wIdx])
     {
-        DrawRectangle(gx - 25, gy + 60, 90, 110, Color{45, 50, 60, 255});
-        DrawRectangle(gx + 5,  gy + 40, 42, 80,  Color{25, 25, 28, 255});
-        DrawRectangle(gx + 10, gy + 50, 32, 60,  Color{35, 35, 40, 255});
-        DrawRectangle(gx - 15, gy - 30, 65, 80,  Color{70, 75, 85, 255});
-        DrawRectangle(gx - 10, gy - 25, 55, 35,  Color{90, 95, 105, 255});
-        DrawRectangle(gx + 14, gy - 38, 7,  9,   Color{30, 30, 30, 255});
-        DrawRectangle(gx + 16, gy - 36, 3,  4,   Color{0, 255, 100, 255});
+        Rectangle src{};
+        float scale = 2.1f;
+
+        if (wIdx == 0) // weapon_crowbar.png (PICK1)
+        {
+            if (player.shootTimer > 0.18f) src = {97, 180, 207, 157};
+            else if (player.shootTimer > 0.06f) src = {318, 180, 70, 157};
+            else src = {60, 0, 125, 148};
+            scale = 1.75f;
+        }
+        else if (wIdx == 1) // weapon_pistol.png (PIST1)
+        {
+            if (player.shootTimer > 0.14f) src = {20, 140, 105, 151};
+            else if (player.shootTimer > 0.06f) src = {142, 140, 115, 151};
+            else src = {25, 20, 77, 105};
+            scale = 2.1f;
+        }
+        else if (wIdx == 2) // weapon_shotgun.png (Sgun)
+        {
+            if (player.shootTimer > 0.36f) src = {254, 0, 136, 130};
+            else if (player.shootTimer > 0.22f) src = {114, 8, 140, 122};
+            else if (player.shootTimer > 0.10f) src = {390, 0, 105, 130};
+            else src = {20, 18, 92, 110};
+            scale = 2.3f;
+        }
+        else // weapon_mg.png (MCGUN1)
+        {
+            if (player.shootTimer > 0.05f) src = {234, 24, 232, 106};
+            else if (player.shootTimer > 0.01f) src = {0, 148, 248, 132};
+            else src = {0, 45, 226, 85};
+            scale = 1.65f;
+        }
+
+        float dstW = src.width * scale;
+        float dstH = src.height * scale;
+        float recoilKick = (player.shootTimer > 0.0f) ? 10.0f : 0.0f;
+
+        Rectangle dst = {
+            WIN_WIDTH * 0.5f - dstW * 0.5f + bobX,
+            WIN_HEIGHT - dstH + bobY + recoilKick + 10.0f,
+            dstW,
+            dstH
+        };
+        DrawTexturePro(textures.weaponTex[wIdx], src, dst, {0.0f, 0.0f}, 0.0f, WHITE);
+        return;
+    }
+
+    // Fallback procedural Doom-centered weapon if PNGs aren't placed yet
+    float recoilY = (player.shootTimer > 0.0f) ? 20.0f : 0.0f;
+    int gx = static_cast<int>(WIN_WIDTH * 0.5f + bobX);
+    int gy = static_cast<int>(WIN_HEIGHT - 135 + bobY + recoilY);
+
+    if (wIdx == 0)
+    {
+        DrawRectangle(gx - 12, gy - 35, 16, 130, Color{110, 115, 125, 255});
+        DrawRectangle(gx - 12, gy - 45, 36, 14, Color{200, 60, 40, 255});
+    }
+    else if (wIdx == 1)
+    {
+        DrawRectangle(gx - 18, gy - 20, 36, 90, Color{70, 75, 85, 255});
+        DrawRectangle(gx - 12, gy + 50, 24, 70, Color{35, 35, 40, 255});
+    }
+    else if (wIdx == 2)
+    {
+        DrawRectangle(gx - 30, gy - 35, 60, 100, Color{60, 65, 72, 255});
+        DrawRectangle(gx - 22, gy + 45, 44, 80, Color{95, 55, 30, 255});
     }
     else
     {
-        DrawRectangle(gx - 35, gy + 65, 115, 115, Color{45, 50, 60, 255});
-        DrawRectangle(gx - 12, gy + 15, 72, 85,  Color{95, 55, 30, 255});
-        DrawRectangle(gx - 18, gy - 48, 84, 72,  Color{55, 60, 68, 255});
-        DrawRectangle(gx - 8,  gy - 42, 26, 58,  Color{85, 92, 102, 255});
-        DrawRectangle(gx + 30, gy - 42, 26, 58,  Color{85, 92, 102, 255});
-        DrawRectangle(gx + 21, gy - 54, 6,  8,   Color{255, 180, 40, 255});
+        DrawRectangle(gx - 35, gy - 25, 70, 95, Color{55, 62, 68, 255});
+        DrawRectangle(gx - 14, gy - 35, 28, 18, Color{85, 95, 105, 255});
     }
 
-    if (player.shootTimer > maxShoot - 0.08f)
+    if (player.shootTimer > 0.06f && wIdx > 0)
     {
-        int mx = gx + ((player.weaponIndex == 0) ? 17 : 24);
-        int my = gy - ((player.weaponIndex == 0) ? 45 : 62);
-        int rad = (player.weaponIndex == 0) ? 28 : 44;
-        DrawCircle(mx, my, static_cast<float>(rad), Color{255, 200, 30, 220});
-        DrawCircle(mx, my, rad * 0.55f, Color{255, 255, 210, 255});
+        DrawCircle(gx, gy - 48, (wIdx == 2) ? 36.0f : 22.0f, Color{255, 200, 30, 220});
+        DrawCircle(gx, gy - 48, 12.0f, Color{255, 255, 210, 255});
     }
 }
 
 void Application::drawGameHUD()
 {
     const char* secNames[] = {
-        "Sector 0: Central Laboratory",
-        "Sector 1: Maintenance Hallway",
-        "Sector 2: Generator Core",
-        "Sector 3: Security & Control Room",
-        "Sector 4: Storage Warehouse",
-        "Sector 5: Security Doorway",
-        "Sector 6: Reactor Airlock",
-        "Sector 7: Bio-Containment Wing",
-        "Sector 8: Loading Bay / Armory",
-        "Sector 9: Coolant Chamber",
-        "Sector 10: Server Vault"
+        "Entry Decontamination",
+        "Central Junction (ALARM)",
+        "Reactor Core Atrium",
+        "Security Checkpoint",
+        "Purge Control Sanctum",
+        "Security Doorway",
+        "Reactor Airlock",
+        "Lower Bio-Vats",
+        "Med-Bay & West Loop",
+        "Raised Catwalk",
+        "Server Vault",
+        "East Armory & Loading Bay",
+        "West Coolant Bay",
+        "East Turbine Room"
     };
-    int sId = std::clamp(player.currentSector, 0, 10);
+    int sId = std::clamp(player.currentSector, 0, 13);
     DrawText(secNames[sId], 14, 14, 20, RAYWHITE);
 
-    const char* objective = "OBJECTIVE: Find Security Keycard (West -> Server Vault)";
+    const char* objective = "OBJECTIVE: Find Blue Keycard (West -> Security -> Server Vault)";
     if (player.hasKeycard && !doors[1].isOpen)
-        objective = "OBJECTIVE: Unlock Reactor Airlock (North Hallway)";
+        objective = "OBJECTIVE: Unlock Reactor Airlock (North Junction)";
     else if (doors[1].isOpen)
-        objective = "OBJECTIVE: Activate Purge Console in Generator Core";
+        objective = "OBJECTIVE: Activate Purge Console in Sanctum (North Reactor)";
     DrawText(objective, 14, 38, 16, SKYBLUE);
 
     int aliveEnemies = 0;
@@ -672,18 +908,18 @@ void Application::drawGameHUD()
     DrawText(("HP: " + std::to_string(player.hp)).c_str(), 20, WIN_HEIGHT - 78, 24, hpCol);
 
     if (player.weaponIndex == 0)
-    {
-        DrawText(("PISTOL: " + std::to_string(player.ammo) + " / " + std::to_string(player.reserveAmmo)).c_str(),
-                 20, WIN_HEIGHT - 46, 22, YELLOW);
-    }
+        DrawText("CROWBAR [MELEE]", 20, WIN_HEIGHT - 46, 20, LIGHTGRAY);
+    else if (player.weaponIndex == 1)
+        DrawText(("PISTOL: " + std::to_string(player.bullets)).c_str(), 20, WIN_HEIGHT - 46, 22, YELLOW);
+    else if (player.weaponIndex == 2)
+        DrawText(("SUPER SHOTGUN: " + std::to_string(player.shells)).c_str(), 20, WIN_HEIGHT - 46, 22, ORANGE);
     else
-    {
-        DrawText(("SHOTGUN SHELLS: " + std::to_string(player.shells)).c_str(),
-                 20, WIN_HEIGHT - 46, 22, ORANGE);
-    }
+        DrawText(("PULSE MG: " + std::to_string(player.bullets)).c_str(), 20, WIN_HEIGHT - 46, 22, SKYBLUE);
 
-    if (player.hasShotgun)
-        DrawText("[1] PISTOL  [2] SHOTGUN", 20, WIN_HEIGHT - 102, 14, LIGHTGRAY);
+    std::string slots = "[1] CROWBAR  [2] PISTOL";
+    if (player.hasShotgun) slots += "  [3] SHOTGUN";
+    if (player.hasMachineGun) slots += "  [4] PULSE MG";
+    DrawText(slots.c_str(), 20, WIN_HEIGHT - 102, 13, LIGHTGRAY);
 
     if (player.hasKeycard)
     {
@@ -702,8 +938,8 @@ void Application::drawMinimap()
     DrawRectangle(rx, ry, rw, rh, Color{10, 15, 20, 220});
     DrawRectangleLines(rx, ry, rw, rh, DARKGRAY);
 
-    float s = 1.75f;
-    float offX = rx + 52.0f;
+    float s = 2.6f;
+    float offX = rx + 69.6f;
     float offY = ry + 14.0f;
 
     for (size_t i = 0; i < world.sectors.size(); ++i)
@@ -716,23 +952,24 @@ void Application::drawMinimap()
                 if (static_cast<int>(i) == d.sectorId)
                     col = d.isOpen ? GREEN : ORANGE;
             }
-            DrawLine(static_cast<int>(offX + w.p0.x * s), static_cast<int>(offY + (72.0f - w.p0.y) * s),
-                     static_cast<int>(offX + w.p1.x * s), static_cast<int>(offY + (72.0f - w.p1.y) * s), col);
+            DrawLine(static_cast<int>(offX + w.p0.x * s), static_cast<int>(offY + (58.0f - w.p0.y) * s),
+                     static_cast<int>(offX + w.p1.x * s), static_cast<int>(offY + (58.0f - w.p1.y) * s), col);
         }
     }
 
     for (const auto& e : entities)
     {
-        if (!e.active || e.type == EntityType::Projectile || e.type == EntityType::Spark) continue;
+        if (!e.active || e.type == EntityType::Projectile || e.type == EntityType::Spark || e.type == EntityType::Crate)
+            continue;
         Color ecol = (e.type == EntityType::Enemy || e.type == EntityType::Spitter) ? RED
                    : ((e.type == EntityType::Keycard || e.type == EntityType::Console) ? SKYBLUE
-                   : ((e.type == EntityType::Shotgun) ? GOLD : GREEN));
+                   : ((e.type == EntityType::Shotgun || e.type == EntityType::MachineGun) ? GOLD : GREEN));
         DrawCircle(static_cast<int>(offX + e.position.x * s),
-                   static_cast<int>(offY + (72.0f - e.position.y) * s), 2, ecol);
+                   static_cast<int>(offY + (58.0f - e.position.y) * s), 2, ecol);
     }
 
     int px = static_cast<int>(offX + player.position.x * s);
-    int py = static_cast<int>(offY + (72.0f - player.position.y) * s);
+    int py = static_cast<int>(offY + (58.0f - player.position.y) * s);
     DrawCircle(px, py, 3, YELLOW);
     DrawLine(px, py,
              px + static_cast<int>(std::cos(player.angle) * 7.0f),
@@ -752,13 +989,13 @@ void Application::drawTitleOverlay()
     int sw = MeasureText(sub, 20);
     DrawText(sub, WIN_WIDTH / 2 - sw / 2, 162, 20, GOLD);
 
-    DrawText("MISSION BRIEF:", 160, 220, 18, RAYWHITE);
-    DrawText("- Retrieve the Blue Security Keycard from the West Server Vault.", 160, 248, 16, LIGHTGRAY);
-    DrawText("- Scavenge supplies & weapons in Bio-Containment and the East Armory.", 160, 272, 16, LIGHTGRAY);
-    DrawText("- Unlock the Reactor Airlock and trigger the Purge Console.", 160, 296, 16, LIGHTGRAY);
+    DrawText("MISSION BRIEF:", 140, 220, 18, RAYWHITE);
+    DrawText("- Fight through 14 interconnected sectors with flanking loops & cover.", 140, 248, 16, LIGHTGRAY);
+    DrawText("- Find the Super Shotgun (East Armory) and Pulse MG + Blue Keycard (West Vault).", 140, 272, 16, LIGHTGRAY);
+    DrawText("- Breach the Reactor Airlock and activate the Purge Console.", 140, 296, 16, LIGHTGRAY);
 
-    DrawText("CONTROLS:  WASD Move  |  SHIFT Sprint  |  MOUSE Aim  |  LMB Shoot  |  R Reload  |  E Use  |  1/2 Weapons",
-             96, 355, 14, Color{150, 210, 170, 255});
+    DrawText("CONTROLS:  WASD Move  |  SHIFT Sprint  |  MOUSE Aim  |  LMB Attack  |  E Use  |  1-4 Weapons",
+             110, 355, 14, Color{150, 210, 170, 255});
 
     if (static_cast<int>(elapsedTime * 2.0f) % 2 == 0)
     {
@@ -779,8 +1016,8 @@ void Application::drawEndOverlay()
     int mins = static_cast<int>(elapsedTime) / 60;
     int secs = static_cast<int>(elapsedTime) % 60;
     char stats[96];
-    std::snprintf(stats, sizeof(stats), "TIME: %02d:%02d   |   HOSTILES CLEARED: %d / 11   |   HP: %d",
-                  mins, secs, kills, player.hp);
+    std::snprintf(stats, sizeof(stats), "TIME: %02d:%02d   |   HOSTILES CLEARED: %d / %d   |   HP: %d",
+                  mins, secs, kills, totalEnemies, player.hp);
     int stw = MeasureText(stats, 20);
     DrawText(stats, WIN_WIDTH / 2 - stw / 2, WIN_HEIGHT / 2 - 8, 20, GOLD);
 
@@ -861,6 +1098,7 @@ void Application::shutdown()
     if (isInitialized)
     {
         sfx.shutdown();
+        textures.shutdown();
         UnloadTexture(texture);
         CloseWindow();
         isInitialized = false;
