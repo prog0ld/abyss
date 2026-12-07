@@ -257,6 +257,7 @@ void Application::setupWorld()
 
 void Application::init()
 {
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(WIN_WIDTH, WIN_HEIGHT, "ABYSS");
     SetTargetFPS(60);
 
@@ -644,11 +645,15 @@ void Application::update(float dt)
 {
     sfx.updateAmbient();
 
+    if (IsKeyPressed(KEY_F11) || (IsKeyDown(KEY_LEFT_ALT) && IsKeyPressed(KEY_ENTER)))
+        ToggleBorderlessWindowed();
+
     if (state == GameState::Title)
     {
         elapsedTime += dt;
         world.sectors[1].lightR = 0.78f + 0.22f * std::sin(elapsedTime * 9.0f);
-        if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) || IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+        bool enterStart = IsKeyPressed(KEY_ENTER) && !IsKeyDown(KEY_LEFT_ALT);
+        if (enterStart || IsKeyPressed(KEY_SPACE) || IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         {
             DisableCursor();
             state = GameState::Playing;
@@ -792,8 +797,12 @@ void Application::update(float dt)
 
 void Application::drawWeaponHUD()
 {
-    float bobX = std::cos(player.walkTimer) * 12.0f;
-    float bobY = std::abs(std::sin(player.walkTimer)) * 10.0f;
+    int w = GetScreenWidth();
+    int h = GetScreenHeight();
+    float uiScale = static_cast<float>(h) / 540.0f;
+
+    float bobX = std::cos(player.walkTimer) * 12.0f * uiScale;
+    float bobY = std::abs(std::sin(player.walkTimer)) * 10.0f * uiScale;
 
     int wIdx = std::clamp(player.weaponIndex, 0, 3);
     if (textures.hasWeaponTex[wIdx])
@@ -831,13 +840,14 @@ void Application::drawWeaponHUD()
             scale = 1.65f;
         }
 
+        scale *= uiScale;
         float dstW = src.width * scale;
         float dstH = src.height * scale;
-        float recoilKick = (player.shootTimer > 0.0f) ? 10.0f : 0.0f;
+        float recoilKick = (player.shootTimer > 0.0f) ? (10.0f * uiScale) : 0.0f;
 
         Rectangle dst = {
-            WIN_WIDTH * 0.5f - dstW * 0.5f + bobX,
-            WIN_HEIGHT - dstH + bobY + recoilKick + 10.0f,
+            w * 0.5f - dstW * 0.5f + bobX,
+            h - dstH + bobY + recoilKick + 10.0f * uiScale,
             dstW,
             dstH
         };
@@ -846,9 +856,9 @@ void Application::drawWeaponHUD()
     }
 
     // fallback shapes when weapon PNGs are missing
-    float recoilY = (player.shootTimer > 0.0f) ? 20.0f : 0.0f;
-    int gx = static_cast<int>(WIN_WIDTH * 0.5f + bobX);
-    int gy = static_cast<int>(WIN_HEIGHT - 135 + bobY + recoilY);
+    float recoilY = (player.shootTimer > 0.0f) ? (20.0f * uiScale) : 0.0f;
+    int gx = static_cast<int>(w * 0.5f + bobX);
+    int gy = static_cast<int>(h - 135.0f * uiScale + bobY + recoilY);
 
     if (wIdx == 0)
     {
@@ -880,6 +890,9 @@ void Application::drawWeaponHUD()
 
 void Application::drawGameHUD()
 {
+    int w = GetScreenWidth();
+    int h = GetScreenHeight();
+
     const char* secNames[] = {
         "Spawn Room",
         "Red Strobe Hallway",
@@ -917,46 +930,46 @@ void Application::drawGameHUD()
     if (statusMessageTimer > 0.0f && !statusMessage.empty())
     {
         int sw = MeasureText(statusMessage.c_str(), 20);
-        DrawRectangle(WIN_WIDTH / 2 - sw / 2 - 14, 82, sw + 28, 30, Color{10, 15, 22, 200});
-        DrawText(statusMessage.c_str(), WIN_WIDTH / 2 - sw / 2, 87, 20, GOLD);
+        DrawRectangle(w / 2 - sw / 2 - 14, 82, sw + 28, 30, Color{10, 15, 22, 200});
+        DrawText(statusMessage.c_str(), w / 2 - sw / 2, 87, 20, GOLD);
     }
 
     if (!promptText.empty())
     {
         int pw = MeasureText(promptText.c_str(), 20);
-        DrawRectangle(WIN_WIDTH / 2 - pw / 2 - 12, WIN_HEIGHT / 2 + 50, pw + 24, 34, Color{15, 20, 25, 210});
-        DrawRectangleLines(WIN_WIDTH / 2 - pw / 2 - 12, WIN_HEIGHT / 2 + 50, pw + 24, 34, ORANGE);
-        DrawText(promptText.c_str(), WIN_WIDTH / 2 - pw / 2, WIN_HEIGHT / 2 + 57, 20, YELLOW);
+        DrawRectangle(w / 2 - pw / 2 - 12, h / 2 + 50, pw + 24, 34, Color{15, 20, 25, 210});
+        DrawRectangleLines(w / 2 - pw / 2 - 12, h / 2 + 50, pw + 24, 34, ORANGE);
+        DrawText(promptText.c_str(), w / 2 - pw / 2, h / 2 + 57, 20, YELLOW);
     }
 
     Color hpCol = (player.hp > 50) ? GREEN : ((player.hp > 25) ? ORANGE : RED);
-    DrawText(("HP: " + std::to_string(player.hp)).c_str(), 20, WIN_HEIGHT - 78, 24, hpCol);
+    DrawText(("HP: " + std::to_string(player.hp)).c_str(), 20, h - 78, 24, hpCol);
 
     if (player.weaponIndex == 0)
-        DrawText("CROWBAR (BONK)", 20, WIN_HEIGHT - 46, 20, LIGHTGRAY);
+        DrawText("CROWBAR (BONK)", 20, h - 46, 20, LIGHTGRAY);
     else if (player.weaponIndex == 1)
-        DrawText(("PISTOL: " + std::to_string(player.bullets)).c_str(), 20, WIN_HEIGHT - 46, 22, YELLOW);
+        DrawText(("PISTOL: " + std::to_string(player.bullets)).c_str(), 20, h - 46, 22, YELLOW);
     else if (player.weaponIndex == 2)
-        DrawText(("SHOTGUN: " + std::to_string(player.shells)).c_str(), 20, WIN_HEIGHT - 46, 22, ORANGE);
+        DrawText(("SHOTGUN: " + std::to_string(player.shells)).c_str(), 20, h - 46, 22, ORANGE);
     else
-        DrawText(("PULSE MG: " + std::to_string(player.bullets)).c_str(), 20, WIN_HEIGHT - 46, 22, SKYBLUE);
+        DrawText(("PULSE MG: " + std::to_string(player.bullets)).c_str(), 20, h - 46, 22, SKYBLUE);
 
     std::string slots = "[1] CROWBAR  [2] PISTOL";
     if (player.hasShotgun) slots += "  [3] SHOTTY";
     if (player.hasMachineGun) slots += "  [4] BRRR MG";
-    DrawText(slots.c_str(), 20, WIN_HEIGHT - 102, 13, LIGHTGRAY);
+    DrawText(slots.c_str(), 20, h - 102, 13, LIGHTGRAY);
 
     if (player.hasKeycard)
     {
-        DrawRectangle(195, WIN_HEIGHT - 77, 125, 24, Color{20, 80, 160, 220});
-        DrawRectangleLines(195, WIN_HEIGHT - 77, 125, 24, SKYBLUE);
-        DrawText("CREDIT CARD", 205, WIN_HEIGHT - 73, 15, RAYWHITE);
+        DrawRectangle(195, h - 77, 125, 24, Color{20, 80, 160, 220});
+        DrawRectangleLines(195, h - 77, 125, 24, SKYBLUE);
+        DrawText("CREDIT CARD", 205, h - 73, 15, RAYWHITE);
     }
 }
 
 void Application::drawMinimap()
 {
-    int rx = WIN_WIDTH - 175;
+    int rx = GetScreenWidth() - 175;
     int ry = 15;
     int rw = 160;
     int rh = 185;
@@ -1010,40 +1023,50 @@ void Application::drawMinimap()
 
 void Application::drawTitleOverlay()
 {
-    DrawRectangle(0, 0, WIN_WIDTH, WIN_HEIGHT, Color{6, 10, 14, 195});
-    DrawRectangleLines(60, 45, WIN_WIDTH - 120, WIN_HEIGHT - 90, Color{60, 180, 220, 160});
+    int w = GetScreenWidth();
+    int h = GetScreenHeight();
+    int cx = w / 2;
+    int cy = h / 2;
+
+    DrawRectangle(0, 0, w, h, Color{6, 10, 14, 195});
+    DrawRectangleLines(60, 45, w - 120, h - 90, Color{60, 180, 220, 160});
 
     const char* title = "ABYSS";
     int tw = MeasureText(title, 64);
-    DrawText(title, WIN_WIDTH / 2 - tw / 2, 85, 64, SKYBLUE);
+    DrawText(title, cx - tw / 2, cy - 185, 64, SKYBLUE);
 
     const char* sub = "totally not half life 3";
     int sw = MeasureText(sub, 20);
-    DrawText(sub, WIN_WIDTH / 2 - sw / 2, 162, 20, GOLD);
+    DrawText(sub, cx - sw / 2, cy - 108, 20, GOLD);
 
-    DrawText("WHAT TO DO:", 140, 220, 18, RAYWHITE);
-    DrawText("- clear out 14 sketchy rooms & kill the bitches.", 140, 248, 16, LIGHTGRAY);
-    DrawText("- grab da shotgun (east) and mg + credit card boi (west).", 140, 272, 16, LIGHTGRAY);
-    DrawText("- open reactor door and activate weird terminalthingy.", 140, 296, 16, LIGHTGRAY);
+    int bx = cx - 320;
+    DrawText("WHAT TO DO:", bx, cy - 50, 18, RAYWHITE);
+    DrawText("- clear out 14 sketchy rooms & kill the bitches.", bx, cy - 22, 16, LIGHTGRAY);
+    DrawText("- grab da shotgun (east) and mg + credit card boi (west).", bx, cy + 2, 16, LIGHTGRAY);
+    DrawText("- open reactor door and activate weird terminalthingy.", bx, cy + 26, 16, LIGHTGRAY);
 
-    DrawText("CONTROLS:  WASD move  |  SHIFT run  |  MOUSE aim  |  LMB shoot  |  E use  |  1-4 guns",
-             110, 355, 14, Color{150, 210, 170, 255});
+    const char* ctrl = "CONTROLS:  WASD move  |  SHIFT run  |  MOUSE aim  |  LMB shoot  |  E use  |  1-4 guns  |  F11 fullscreen";
+    int cw = MeasureText(ctrl, 14);
+    DrawText(ctrl, cx - cw / 2, cy + 85, 14, Color{150, 210, 170, 255});
 
     if (static_cast<int>(elapsedTime * 2.0f) % 2 == 0)
     {
         const char* startTxt = "[ CLICK OR PRESS ENTER TO PLAY ]";
         int stw = MeasureText(startTxt, 24);
-        DrawText(startTxt, WIN_WIDTH / 2 - stw / 2, 415, 24, YELLOW);
+        DrawText(startTxt, cx - stw / 2, cy + 145, 24, YELLOW);
     }
 }
 
 void Application::drawEndOverlay()
 {
-    DrawRectangle(0, 0, WIN_WIDTH, WIN_HEIGHT, Color{0, 0, 0, 195});
+    int w = GetScreenWidth();
+    int h = GetScreenHeight();
+
+    DrawRectangle(0, 0, w, h, Color{0, 0, 0, 195});
     const char* title = (state == GameState::Won) ? "CONGRATS, U BEAT HALF LIFE 3!" : "U DIED LOL";
     Color titleCol = (state == GameState::Won) ? GREEN : RED;
     int tw = MeasureText(title, 34);
-    DrawText(title, WIN_WIDTH / 2 - tw / 2, WIN_HEIGHT / 2 - 60, 34, titleCol);
+    DrawText(title, w / 2 - tw / 2, h / 2 - 60, 34, titleCol);
 
     int mins = static_cast<int>(elapsedTime) / 60;
     int secs = static_cast<int>(elapsedTime) % 60;
@@ -1051,11 +1074,11 @@ void Application::drawEndOverlay()
     std::snprintf(stats, sizeof(stats), "TIME: %02d:%02d   |   KILLS: %d / %d   |   HP: %d",
                   mins, secs, kills, totalEnemies, player.hp);
     int stw = MeasureText(stats, 20);
-    DrawText(stats, WIN_WIDTH / 2 - stw / 2, WIN_HEIGHT / 2 - 8, 20, GOLD);
+    DrawText(stats, w / 2 - stw / 2, h / 2 - 8, 20, GOLD);
 
     const char* sub = "[R] play again  |  [ESC] quit";
     int sw = MeasureText(sub, 20);
-    DrawText(sub, WIN_WIDTH / 2 - sw / 2, WIN_HEIGHT / 2 + 38, 20, LIGHTGRAY);
+    DrawText(sub, w / 2 - sw / 2, h / 2 + 38, 20, LIGHTGRAY);
 }
 
 void Application::render()
@@ -1063,8 +1086,10 @@ void Application::render()
     renderer.render(framebuffer, world, textures, entities, player);
     UpdateTexture(texture, framebuffer.pixels.data());
 
+    int w = GetScreenWidth();
+    int h = GetScreenHeight();
     Rectangle src = {0.0f, 0.0f, (float)FB_WIDTH, (float)FB_HEIGHT};
-    Rectangle dst = {0.0f, 0.0f, (float)WIN_WIDTH, (float)WIN_HEIGHT};
+    Rectangle dst = {0.0f, 0.0f, (float)w, (float)h};
 
     BeginDrawing();
         ClearBackground(BLACK);
@@ -1080,16 +1105,16 @@ void Application::render()
         if (damageFlashTimer > 0.0f)
         {
             unsigned char alpha = static_cast<unsigned char>((damageFlashTimer / 0.25f) * 110.0f);
-            DrawRectangle(0, 0, WIN_WIDTH, WIN_HEIGHT, Color{200, 20, 20, alpha});
+            DrawRectangle(0, 0, w, h, Color{200, 20, 20, alpha});
         }
         else if (player.hp > 0 && player.hp <= 30)
         {
             unsigned char pulse = static_cast<unsigned char>(28.0f + 22.0f * std::sin(elapsedTime * 6.0f));
-            DrawRectangle(0, 0, WIN_WIDTH, WIN_HEIGHT, Color{180, 10, 10, pulse});
+            DrawRectangle(0, 0, w, h, Color{180, 10, 10, pulse});
         }
 
-        int cx = WIN_WIDTH / 2;
-        int cy = WIN_HEIGHT / 2;
+        int cx = w / 2;
+        int cy = h / 2;
         int spread = (player.shootTimer > 0.0f) ? 6 : 0;
         DrawLine(cx - 6 - spread, cy, cx - 2, cy, GREEN);
         DrawLine(cx + 2, cy, cx + 6 + spread, cy, GREEN);
@@ -1107,7 +1132,7 @@ void Application::render()
         drawMinimap();
         drawWeaponHUD();
         drawGameHUD();
-        DrawFPS(WIN_WIDTH - 80, WIN_HEIGHT - 30);
+        DrawFPS(w - 80, h - 30);
 
         if (state != GameState::Playing)
             drawEndOverlay();

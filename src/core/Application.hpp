@@ -21,8 +21,8 @@ enum class GameState
 
 struct Application
 {
-    static constexpr int WIN_WIDTH  = 960;
-    static constexpr int WIN_HEIGHT = 540;
+    static constexpr int WIN_WIDTH  = 1280;
+    static constexpr int WIN_HEIGHT = 720;
     static constexpr int FB_WIDTH   = 480;
     static constexpr int FB_HEIGHT  = 270;
 
