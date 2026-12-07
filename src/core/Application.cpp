@@ -184,7 +184,7 @@ void Application::setupWorld()
     world.addSector(turbineE);
 
     doors.emplace_back(5, Vec2{-0.5f, 6.0f},  0.0f, 2.8f, 2.2f, false, "SECURITY DOOR");
-    doors.emplace_back(6, Vec2{7.0f, 28.5f},  0.2f, 2.8f, 1.8f, true,  "REACTOR AIRLOCK");
+    doors.emplace_back(6, Vec2{7.0f, 28.5f},  0.2f, 2.8f, 1.8f, true,  "REACTOR DOOR");
 
     // Solid Cover Crates (tex = 9)
     entities.push_back({EntityType::Crate, Vec2{4.0f,  7.5f},   0.0f, 1.1f, 1.2f, 9, true});
@@ -246,7 +246,7 @@ void Application::setupWorld()
 
     player = Player(Vec2{7.0f, 4.0f}, 1.57f, 1.6f, 0);
     promptText.clear();
-    statusMessage = "CONTAINMENT BREACH - LOCATE BLUE KEYCARD IN SERVER VAULT";
+    statusMessage = "YO THINGS BROKE - GET DA CREDIT CARD BOI";
     statusMessageTimer = 4.0f;
     damageFlashTimer = 0.0f;
     hitMarkerTimer = 0.0f;
@@ -407,7 +407,7 @@ void Application::fireRay(float rayAngle, int damage, float maxDist, float knock
         {
             target.active = false;
             kills++;
-            statusMessage = (target.type == EntityType::Spitter) ? "ALPHA SPITTER ELIMINATED" : "ANOMALY NEUTRALIZED";
+            statusMessage = (target.type == EntityType::Spitter) ? "GREEN GUY SMOKED" : "GOT ONE";
             statusMessageTimer = 1.4f;
         }
     }
@@ -511,7 +511,7 @@ void Application::updateEntities(float dt, const std::vector<bool>& blocked)
         {
             e.active = false;
             player.hasKeycard = true;
-            statusMessage = "BLUE SECURITY KEYCARD ACQUIRED";
+            statusMessage = "GOT DA CREDIT CARD BOI";
             statusMessageTimer = 3.0f;
             sfx.play(sfx.pickup);
         }
@@ -519,7 +519,7 @@ void Application::updateEntities(float dt, const std::vector<bool>& blocked)
         {
             e.active = false;
             player.hp = std::min(player.maxHp, player.hp + 35);
-            statusMessage = "MEDKIT +35 HP";
+            statusMessage = "HEALED +35 HP";
             statusMessageTimer = 2.0f;
             sfx.play(sfx.pickup);
         }
@@ -538,7 +538,7 @@ void Application::updateEntities(float dt, const std::vector<bool>& blocked)
             player.hasShotgun = true;
             player.shells += 8;
             player.weaponIndex = 2;
-            statusMessage = "SUPER SHOTGUN ACQUIRED [KEY 3]";
+            statusMessage = "BIG SHOTGUN [KEY 3]";
             statusMessageTimer = 3.5f;
             sfx.play(sfx.pickup);
         }
@@ -548,13 +548,13 @@ void Application::updateEntities(float dt, const std::vector<bool>& blocked)
             player.hasMachineGun = true;
             player.bullets += 30;
             player.weaponIndex = 3;
-            statusMessage = "PULSE MACHINE GUN ACQUIRED [KEY 4]";
+            statusMessage = "BRRRR MACHINE GUN [KEY 4]";
             statusMessageTimer = 3.5f;
             sfx.play(sfx.pickup);
         }
         else if (e.type == EntityType::Console && dist < 3.5f)
         {
-            promptText = "[E] ACTIVATE REACTOR PURGE CONSOLE";
+            promptText = "[E] ACTIVATE WEIRD TERMINALTHINGY";
             if (IsKeyPressed(KEY_E))
             {
                 sfx.play(sfx.pickup);
@@ -760,7 +760,7 @@ void Application::update(float dt)
         {
             if (d.requiresKeycard && !player.hasKeycard)
             {
-                promptText = d.label + " LOCKED - NEEDS BLUE KEYCARD";
+                promptText = d.label + " LOCKED - NEED DA CREDIT CARD";
                 if (IsKeyPressed(KEY_E)) sfx.play(sfx.locked);
             }
             else
@@ -881,29 +881,29 @@ void Application::drawWeaponHUD()
 void Application::drawGameHUD()
 {
     const char* secNames[] = {
-        "Entry Decontamination",
-        "Central Junction (ALARM)",
-        "Reactor Core Atrium",
-        "Security Checkpoint",
-        "Purge Control Sanctum",
-        "Security Doorway",
-        "Reactor Airlock",
-        "Lower Bio-Vats",
-        "Med-Bay & West Loop",
-        "Raised Catwalk",
-        "Server Vault",
-        "East Armory & Loading Bay",
-        "West Coolant Bay",
-        "East Turbine Room"
+        "Spawn Room",
+        "Red Strobe Hallway",
+        "Big Reactor Room",
+        "Security Desk",
+        "Terminal Room",
+        "Security Door",
+        "Reactor Door",
+        "Green Toxic Pit",
+        "Med-Bay Loop",
+        "Sniper Catwalk",
+        "Server Closet",
+        "Armory Storage",
+        "Cold Room",
+        "Hot Turbine Room"
     };
     int sId = std::clamp(player.currentSector, 0, 13);
     DrawText(secNames[sId], 14, 14, 20, RAYWHITE);
 
-    const char* objective = "OBJECTIVE: Find Blue Keycard (West -> Security -> Server Vault)";
+    const char* objective = "objective: get da credit card boi (west -> server closet)";
     if (player.hasKeycard && !doors[1].isOpen)
-        objective = "OBJECTIVE: Unlock Reactor Airlock (North Junction)";
+        objective = "objective: unlock reactor door (north hallway)";
     else if (doors[1].isOpen)
-        objective = "OBJECTIVE: Activate Purge Console in Sanctum (North Reactor)";
+        objective = "objective: activate weird terminalthingy (north reactor)";
     DrawText(objective, 14, 38, 16, SKYBLUE);
 
     int aliveEnemies = 0;
@@ -912,7 +912,7 @@ void Application::drawGameHUD()
         if (e.active && (e.type == EntityType::Enemy || e.type == EntityType::Spitter))
             aliveEnemies++;
     }
-    DrawText(("HOSTILES REMAINING: " + std::to_string(aliveEnemies)).c_str(), 14, 58, 15, LIGHTGRAY);
+    DrawText(("objective: kill the bitches (" + std::to_string(aliveEnemies) + " left)").c_str(), 14, 58, 15, LIGHTGRAY);
 
     if (statusMessageTimer > 0.0f && !statusMessage.empty())
     {
@@ -933,24 +933,24 @@ void Application::drawGameHUD()
     DrawText(("HP: " + std::to_string(player.hp)).c_str(), 20, WIN_HEIGHT - 78, 24, hpCol);
 
     if (player.weaponIndex == 0)
-        DrawText("CROWBAR [MELEE]", 20, WIN_HEIGHT - 46, 20, LIGHTGRAY);
+        DrawText("CROWBAR (BONK)", 20, WIN_HEIGHT - 46, 20, LIGHTGRAY);
     else if (player.weaponIndex == 1)
         DrawText(("PISTOL: " + std::to_string(player.bullets)).c_str(), 20, WIN_HEIGHT - 46, 22, YELLOW);
     else if (player.weaponIndex == 2)
-        DrawText(("SUPER SHOTGUN: " + std::to_string(player.shells)).c_str(), 20, WIN_HEIGHT - 46, 22, ORANGE);
+        DrawText(("SHOTGUN: " + std::to_string(player.shells)).c_str(), 20, WIN_HEIGHT - 46, 22, ORANGE);
     else
         DrawText(("PULSE MG: " + std::to_string(player.bullets)).c_str(), 20, WIN_HEIGHT - 46, 22, SKYBLUE);
 
     std::string slots = "[1] CROWBAR  [2] PISTOL";
-    if (player.hasShotgun) slots += "  [3] SHOTGUN";
-    if (player.hasMachineGun) slots += "  [4] PULSE MG";
+    if (player.hasShotgun) slots += "  [3] SHOTTY";
+    if (player.hasMachineGun) slots += "  [4] BRRR MG";
     DrawText(slots.c_str(), 20, WIN_HEIGHT - 102, 13, LIGHTGRAY);
 
     if (player.hasKeycard)
     {
-        DrawRectangle(195, WIN_HEIGHT - 77, 130, 24, Color{20, 80, 160, 220});
-        DrawRectangleLines(195, WIN_HEIGHT - 77, 130, 24, SKYBLUE);
-        DrawText("BLUE KEYCARD", 203, WIN_HEIGHT - 73, 15, RAYWHITE);
+        DrawRectangle(195, WIN_HEIGHT - 77, 125, 24, Color{20, 80, 160, 220});
+        DrawRectangleLines(195, WIN_HEIGHT - 77, 125, 24, SKYBLUE);
+        DrawText("CREDIT CARD", 205, WIN_HEIGHT - 73, 15, RAYWHITE);
     }
 }
 
@@ -1017,21 +1017,21 @@ void Application::drawTitleOverlay()
     int tw = MeasureText(title, 64);
     DrawText(title, WIN_WIDTH / 2 - tw / 2, 85, 64, SKYBLUE);
 
-    const char* sub = "SUB-LEVEL 4  //  CONTAINMENT BREACH";
+    const char* sub = "totally not half life 3";
     int sw = MeasureText(sub, 20);
     DrawText(sub, WIN_WIDTH / 2 - sw / 2, 162, 20, GOLD);
 
-    DrawText("MISSION BRIEF:", 140, 220, 18, RAYWHITE);
-    DrawText("- Fight through 14 interconnected sectors with flanking loops & cover.", 140, 248, 16, LIGHTGRAY);
-    DrawText("- Find the Super Shotgun (East Armory) and Pulse MG + Blue Keycard (West Vault).", 140, 272, 16, LIGHTGRAY);
-    DrawText("- Breach the Reactor Airlock and activate the Purge Console.", 140, 296, 16, LIGHTGRAY);
+    DrawText("WHAT TO DO:", 140, 220, 18, RAYWHITE);
+    DrawText("- clear out 14 sketchy rooms & kill the bitches.", 140, 248, 16, LIGHTGRAY);
+    DrawText("- grab da shotgun (east) and mg + credit card boi (west).", 140, 272, 16, LIGHTGRAY);
+    DrawText("- open reactor door and activate weird terminalthingy.", 140, 296, 16, LIGHTGRAY);
 
-    DrawText("CONTROLS:  WASD Move  |  SHIFT Sprint  |  MOUSE Aim  |  LMB Attack  |  E Use  |  1-4 Weapons",
+    DrawText("CONTROLS:  WASD move  |  SHIFT run  |  MOUSE aim  |  LMB shoot  |  E use  |  1-4 guns",
              110, 355, 14, Color{150, 210, 170, 255});
 
     if (static_cast<int>(elapsedTime * 2.0f) % 2 == 0)
     {
-        const char* startTxt = "[ PRESS ENTER OR CLICK TO DEPLOY ]";
+        const char* startTxt = "[ CLICK OR PRESS ENTER TO PLAY ]";
         int stw = MeasureText(startTxt, 24);
         DrawText(startTxt, WIN_WIDTH / 2 - stw / 2, 415, 24, YELLOW);
     }
@@ -1040,7 +1040,7 @@ void Application::drawTitleOverlay()
 void Application::drawEndOverlay()
 {
     DrawRectangle(0, 0, WIN_WIDTH, WIN_HEIGHT, Color{0, 0, 0, 195});
-    const char* title = (state == GameState::Won) ? "INCIDENT CONTAINED - YOU ESCAPED!" : "CRITICAL INJURY - SIGNAL LOST";
+    const char* title = (state == GameState::Won) ? "CONGRATS, U BEAT HALF LIFE 3!" : "U DIED LOL";
     Color titleCol = (state == GameState::Won) ? GREEN : RED;
     int tw = MeasureText(title, 34);
     DrawText(title, WIN_WIDTH / 2 - tw / 2, WIN_HEIGHT / 2 - 60, 34, titleCol);
@@ -1048,12 +1048,12 @@ void Application::drawEndOverlay()
     int mins = static_cast<int>(elapsedTime) / 60;
     int secs = static_cast<int>(elapsedTime) % 60;
     char stats[96];
-    std::snprintf(stats, sizeof(stats), "TIME: %02d:%02d   |   HOSTILES CLEARED: %d / %d   |   HP: %d",
+    std::snprintf(stats, sizeof(stats), "TIME: %02d:%02d   |   KILLS: %d / %d   |   HP: %d",
                   mins, secs, kills, totalEnemies, player.hp);
     int stw = MeasureText(stats, 20);
     DrawText(stats, WIN_WIDTH / 2 - stw / 2, WIN_HEIGHT / 2 - 8, 20, GOLD);
 
-    const char* sub = "Press [R] to Restart  |  [ESC] to Quit";
+    const char* sub = "[R] play again  |  [ESC] quit";
     int sw = MeasureText(sub, 20);
     DrawText(sub, WIN_WIDTH / 2 - sw / 2, WIN_HEIGHT / 2 + 38, 20, LIGHTGRAY);
 }
