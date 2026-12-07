@@ -486,14 +486,15 @@ void Application::updateEntities(float dt, const std::vector<bool>& blocked)
             if (stepLen > 0.0001f)
             {
                 Vec2 dir = step * (1.0f / stepLen);
-                if (castRayWithCrates(e.position, dir, stepLen + 0.15f, blocked) <= stepLen + 0.15f)
+                float wallHit = castRayWithCrates(e.position, dir, stepLen + 0.30f, blocked);
+                if (wallHit < stepLen + 0.15f)
                 {
                     e.active = false;
                     continue;
                 }
             }
             e.position += step;
-            if ((player.position - e.position).length() < 0.65f)
+            if ((player.position - e.position).length() < 0.70f)
             {
                 e.active = false;
                 player.hp = std::max(0, player.hp - 18);
@@ -579,8 +580,8 @@ void Application::updateEntities(float dt, const std::vector<bool>& blocked)
             if (hasLOS || (e.alerted && dist < 16.0f))
             {
                 if (dist > 0.01f) toPlayer = (player.position - e.position) * (1.0f / dist);
-                float moveSpd = (e.type == EntityType::Enemy) ? 4.4f : 2.5f;
-                float stopDist = (e.type == EntityType::Enemy) ? 0.95f : 5.0f;
+                float moveSpd = (e.type == EntityType::Enemy) ? 4.4f : 2.6f;
+                float stopDist = (e.type == EntityType::Enemy) ? 0.95f : 8.5f;
                 if (dist > stopDist)
                 {
                     e.position += toPlayer * (moveSpd * dt);
@@ -591,8 +592,18 @@ void Application::updateEntities(float dt, const std::vector<bool>& blocked)
                         resolveCollisions(e.position, eSec, 0.5f, blocked);
                     }
                 }
+                else if (e.type == EntityType::Spitter && dist < 5.0f)
+                {
+                    e.position -= toPlayer * (moveSpd * 0.75f * dt);
+                    int eSec = world.findSector(e.position);
+                    if (eSec != -1)
+                    {
+                        e.z = world.sectors[eSec].floorHeight;
+                        resolveCollisions(e.position, eSec, 0.5f, blocked);
+                    }
+                }
 
-                if (e.type == EntityType::Spitter && hasLOS && dist > 2.0f && e.attackCooldown <= 0.0f)
+                if (e.type == EntityType::Spitter && hasLOS && e.attackCooldown <= 0.0f)
                 {
                     Entity bolt;
                     bolt.type = EntityType::Projectile;
